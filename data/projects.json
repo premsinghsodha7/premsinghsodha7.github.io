@@ -53,5 +53,16 @@
     "description": "Pantry organization and meal planning shaped into a considered native Android interface.",
     "platform": "Android \u00b7 Kotlin",
     "note": "An Android portfolio demo with sample pantry items. The repository includes the source and project setup."
+  },
+  {
+    "name": "ReceiptLensKMP",
+    "title": "From a photo to a reviewable record.",
+    "category": "ai kmp",
+    "tag": "ON-DEVICE ML \u00b7 KOTLIN MULTIPLATFORM",
+    "image": "receipt-lens-preview.svg",
+    "color": "#a7ced7",
+    "description": "Android ML Kit text recognition, with shared Kotlin models and editable receipt-field suggestions.",
+    "platform": "Android OCR \u00b7 iOS shared core",
+    "note": "Repository vector preview with fictional data. The iOS OCR adapter and UI are not implemented. Reviewed fields are held for the app session."
   }
 ]

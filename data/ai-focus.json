@@ -1,0 +1,31 @@
+{
+  "positioning": "User-requested profile positioning: Lead Mobile Engineer and AI/LLM Engineer; AI-powered products and predictive systems. Existing employment history is unchanged.",
+  "verified": "2026-12-17",
+  "public_evidence": [
+    {
+      "type": "personal-project",
+      "name": "ReceiptLensKMP",
+      "url": "https://github.com/premsinghsodha7/ReceiptLensKMP",
+      "scope": "Android ML Kit OCR and shared Kotlin models; iOS OCR and UI are not implemented"
+    },
+    {
+      "type": "published-ui-example",
+      "name": "Jetpack Compose AI response card",
+      "url": "https://dev.to/prem_singh_1997/your-ai-feature-deserves-better-than-a-spinner-a-jetpack-compose-response-card-4n83",
+      "scope": "UI illustration with caller-supplied text; no model integration"
+    }
+  ],
+  "concept_scene": "Illustrative context, LLM application, prediction, and review concepts. No live model or prediction service is connected.",
+  "llm_focus_topics": [
+    "Context design",
+    "Retrieval exploration",
+    "Structured outputs",
+    "Response UX",
+    "Human review",
+    "Evaluation focus",
+    "Tool use",
+    "AI-powered products",
+    "Predictive systems",
+    "Decision support"
+  ]
+}
