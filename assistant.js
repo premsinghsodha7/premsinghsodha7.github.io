@@ -1,8 +1,8 @@
-import {createWordReveal} from './chat-reveal.js?v=stream-20261218';
-import { renderAnswer } from './chat-format.js?v=stream-20261218';
+import {createWordReveal} from './chat-reveal.js?v=stream-r2-20261218';
+import { renderAnswer } from './chat-format.js?v=stream-r2-20261218';
 import { safeSource, whatsappLink, emailPayload } from './assistant-core.js';
-import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=stream-20261218';
-import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=stream-20261218';
+import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=stream-r2-20261218';
+import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=stream-r2-20261218';
 
 const chat = document.querySelector('#insights-dialog');
 const contact = document.querySelector('#project-dialog');
@@ -73,7 +73,7 @@ window.visualViewport?.addEventListener('resize',fitChatViewport);
 window.visualViewport?.addEventListener('scroll',fitChatViewport);
 addEventListener('resize',fitChatViewport);
 
-const readData = path => fetch(`${path}?v=stream-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
+const readData = path => fetch(`${path}?v=stream-r2-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
 const factsReady=readData('data/assistant-knowledge.json').then(data=>{
   if(Array.isArray(data.records))knowledge=data.records;
   if(!busy)status(knowledge.length?'Let’s explore Prem’s work':'The guide is taking a moment to connect');
@@ -133,12 +133,13 @@ for (const dialog of [chat, contact]) dialog.addEventListener('close', () => {
 });
 
 function paintReply(target,reply,context,mode='facts') {
+  const follow=log.scrollHeight-log.scrollTop-log.clientHeight<85;
   target.row.classList.remove('reply-pending','reply-streaming');target.row.dataset.mode=mode;
   renderAnswer(target.body,replyText(reply,knowledge,context));
-  target.row.classList.add('reply-arrived');
+  if(!target.row.dataset.streamed)target.row.classList.add('reply-arrived');
   target.row.querySelector('.reply-typing')?.remove();
   sources(target.row,reply.ids.map(id=>knowledge.find(record=>record.id===id)).filter(Boolean));
-  suggest(reply);if(!target.row.dataset.streamed){scrollLog();log.scrollTop=Math.max(0,target.row.offsetTop-log.offsetTop-10);}
+  suggest(reply);if(!target.row.dataset.streamed){scrollLog();log.scrollTop=Math.max(0,target.row.offsetTop-log.offsetTop-10);}else if(follow)scrollLog();
 }
 function remember(question,reply) {
   if(['hello','thanks'].includes(reply.kind))return;
