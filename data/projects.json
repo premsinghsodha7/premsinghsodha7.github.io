@@ -2,7 +2,7 @@
   {
     "name": "FintechFlowKMP",
     "title": "Finance, with a clearer view.",
-    "category": "kmp",
+    "category": "kmp cmp",
     "tag": "COMPOSE MULTIPLATFORM",
     "image": "FintechFlowKMP.png",
     "color": "#95c8aa",
@@ -13,7 +13,7 @@
   {
     "name": "RoamlyKMP",
     "title": "Room for the good bits.",
-    "category": "kmp",
+    "category": "kmp cmp",
     "tag": "TRAVEL & SHARED UI",
     "image": "roamly-preview.svg",
     "color": "#9acbd0",
@@ -35,7 +35,7 @@
   {
     "name": "HabitGardenKMP",
     "title": "A little progress, every day.",
-    "category": "kmp",
+    "category": "kmp cmp",
     "tag": "MULTIPLATFORM HABIT COMPANION",
     "image": "HabitGardenKMP.png",
     "color": "#adc6a0",
@@ -53,6 +53,17 @@
     "description": "Pantry organization and meal planning shaped into a considered native Android interface.",
     "platform": "Android \u00b7 Kotlin",
     "note": "An Android portfolio demo with sample pantry items. The repository includes the source and project setup."
+  },
+  {
+    "name": "A11yLensKMP",
+    "title": "Design for more people.",
+    "category": "kmp cmp accessibility",
+    "tag": "ACCESSIBILITY \u00b7 SHARED COMPOSE UI",
+    "image": "a11y-lens-preview.svg",
+    "color": "#b8c2ed",
+    "description": "An interactive workbench for sample color contrast, touch targets, larger text, and design-review conversations.",
+    "platform": "Android \u00b7 iOS framework \u00b7 Desktop",
+    "note": "Original repository vector preview with local sample content. A learning and review aid, not an automated scanner or a certification. iOS is a shared framework, not a complete host app."
   },
   {
     "name": "ReceiptLensKMP",

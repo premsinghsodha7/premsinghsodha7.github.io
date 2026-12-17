@@ -1,31 +1,51 @@
 {
-  "positioning": "User-requested profile positioning: Lead Mobile Engineer and AI/LLM Engineer; AI-powered products and predictive systems. Existing employment history is unchanged.",
-  "verified": "2026-12-17",
-  "public_evidence": [
-    {
-      "type": "personal-project",
-      "name": "ReceiptLensKMP",
-      "url": "https://github.com/premsinghsodha7/ReceiptLensKMP",
-      "scope": "Android ML Kit OCR and shared Kotlin models; iOS OCR and UI are not implemented"
-    },
-    {
-      "type": "published-ui-example",
-      "name": "Jetpack Compose AI response card",
-      "url": "https://dev.to/prem_singh_1997/your-ai-feature-deserves-better-than-a-spinner-a-jetpack-compose-response-card-4n83",
-      "scope": "UI illustration with caller-supplied text; no model integration"
-    }
+  "positioning": "Lead Mobile Engineer and AI/LLM Engineer, as requested by Prem Singh.",
+  "hands_on_confirmed_by_user": [
+    "Python",
+    "OpenAI",
+    "Claude",
+    "Gemini",
+    "DeepSeek",
+    "GLM",
+    "LangChain",
+    "Ollama"
   ],
-  "concept_scene": "Illustrative context, LLM application, prediction, and review concepts. No live model or prediction service is connected.",
-  "llm_focus_topics": [
-    "Context design",
-    "Retrieval exploration",
-    "Structured outputs",
-    "Response UX",
-    "Human review",
-    "Evaluation focus",
-    "Tool use",
-    "AI-powered products",
-    "Predictive systems",
-    "Decision support"
-  ]
+  "confirmation_date": "2026-12-17",
+  "public_python_contributions": [
+    "https://github.com/Mihirajmera/agent-access-review/pull/12",
+    "https://github.com/Mihirajmera/llm-redteam-evidence/pull/12"
+  ],
+  "scope": "Provider/API explorer snippets are illustrative. The optional portfolio assistant runs a small model locally in a WebGPU browser without paid API calls or visitor credentials. Quick facts require no model download. No prediction service is connected.",
+  "ecosystem_exploration": [
+    "Mistral",
+    "Hugging Face",
+    "LangGraph",
+    "FastAPI",
+    "Pydantic",
+    "PyTorch",
+    "scikit-learn",
+    "NumPy",
+    "pandas",
+    "Qdrant"
+  ],
+  "project_attribution": "Mihir Ajmera owns the upstream agent-access-review and llm-redteam-evidence projects. Prem authored the linked merged fixes, not the original projects.",
+  "mobile_scope": "Android/Kotlin foundation. Public KMP/CMP demos expose iOS frameworks; this is not a claim of complete iOS host apps. Swift/iOS entries describe the platform ecosystem.",
+  "applied_lab": {
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98",
+    "projects": [
+      "LedgerCopilot",
+      "PromptGauge",
+      "ContextForge",
+      "ModelDock",
+      "SafePrompt"
+    ],
+    "fresh_checks": [
+      "LedgerCopilot offline deterministic UI scenario with evidence and trace",
+      "PromptGauge built-in simulator comparison",
+      "ContextForge bundled local retrieval run",
+      "SafePrompt fictional-email redaction"
+    ],
+    "limits": "No live Ollama inference or hosted provider calls were run during this website refinement. ModelDock was reviewed in source only. Demo metrics are not model-quality claims."
+  }
 }

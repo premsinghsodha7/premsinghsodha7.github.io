@@ -9,7 +9,9 @@
     "state": "merged",
     "url": "https://github.com/cashapp/paparazzi/pull/2532",
     "verified": "2026-12-17",
-    "upstream_title": "Include frame rate in video report hashes"
+    "upstream_title": "Include frame rate in video report hashes",
+    "domain": "mobile",
+    "updated_at": "2026-11-04T19:57:52Z"
   },
   {
     "repo": "Kotlin/kotlinx.collections.immutable",
@@ -21,7 +23,9 @@
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/383",
     "verified": "2026-12-17",
-    "upstream_title": "Compare identical immutable sublist ranges without traversal"
+    "upstream_title": "Compare identical immutable sublist ranges without traversal",
+    "domain": "mobile",
+    "updated_at": "2026-11-04T16:36:34Z"
   },
   {
     "repo": "Kotlin/kotlinx.collections.immutable",
@@ -33,7 +37,9 @@
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/382",
     "verified": "2026-12-17",
-    "upstream_title": "Preserve ordered map builder cache on no-op entry updates"
+    "upstream_title": "Preserve ordered map builder cache on no-op entry updates",
+    "domain": "mobile",
+    "updated_at": "2026-11-04T16:11:27Z"
   },
   {
     "repo": "Kotlin/kotlinx.collections.immutable",
@@ -45,7 +51,9 @@
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/381",
     "verified": "2026-12-17",
-    "upstream_title": "Preserve empty set identity when retaining elements"
+    "upstream_title": "Preserve empty set identity when retaining elements",
+    "domain": "mobile",
+    "updated_at": "2026-11-02T08:52:30Z"
   },
   {
     "repo": "Kotlin/kotlinx.collections.immutable",
@@ -57,7 +65,9 @@
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/380",
     "verified": "2026-12-17",
-    "upstream_title": "Preserve ordered map builder iterator state when lookup throws"
+    "upstream_title": "Preserve ordered map builder iterator state when lookup throws",
+    "domain": "mobile",
+    "updated_at": "2026-10-30T09:09:35Z"
   },
   {
     "repo": "Kotlin/kotlinx.collections.immutable",
@@ -69,7 +79,9 @@
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/379",
     "verified": "2026-12-17",
-    "upstream_title": "Preserve ordered set iterator state when lookup throws"
+    "upstream_title": "Preserve ordered set iterator state when lookup throws",
+    "domain": "mobile",
+    "updated_at": "2026-10-29T15:26:57Z"
   },
   {
     "repo": "uber/AutoDispose",
@@ -81,7 +93,9 @@
     "state": "merged",
     "logo": "assets/uber.png",
     "verified": "2026-12-17",
-    "upstream_title": "Restore Error Prone checker service registration"
+    "upstream_title": "Restore Error Prone checker service registration",
+    "domain": "mobile",
+    "updated_at": "2026-10-18T20:13:50Z"
   },
   {
     "repo": "googlemaps/android-maps-compose",
@@ -93,7 +107,9 @@
     "state": "merged",
     "logo": "assets/googlemaps.png",
     "verified": "2026-12-17",
-    "upstream_title": "fix(widgets): preserve fractional scale bar distances"
+    "upstream_title": "fix(widgets): preserve fractional scale bar distances",
+    "domain": "mobile",
+    "updated_at": "2026-10-30T19:33:21Z"
   },
   {
     "repo": "androidx/media",
@@ -105,7 +121,9 @@
     "state": "closed",
     "logo": "assets/androidx.png",
     "verified": "2026-12-17",
-    "upstream_title": "Clear loading state when playback ends"
+    "upstream_title": "Clear loading state when playback ends",
+    "domain": "mobile",
+    "updated_at": "2026-11-16T15:04:00Z"
   },
   {
     "repo": "microsoft/fluentui-android",
@@ -117,7 +135,9 @@
     "state": "open",
     "logo": "assets/microsoft.png",
     "verified": "2026-12-17",
-    "upstream_title": "Preserve horizontal fling velocity in vertical drawer connections"
+    "upstream_title": "Preserve horizontal fling velocity in vertical drawer connections",
+    "domain": "mobile",
+    "updated_at": "2026-10-18T08:31:51Z"
   },
   {
     "repo": "airbnb/lottie-android",
@@ -129,7 +149,9 @@
     "state": "open",
     "logo": "assets/airbnb.png",
     "verified": "2026-12-17",
-    "upstream_title": "Key interpolator cache by exact control points"
+    "upstream_title": "Key interpolator cache by exact control points",
+    "domain": "mobile",
+    "updated_at": "2026-10-18T03:02:27Z"
   },
   {
     "repo": "bumptech/glide",
@@ -141,6 +163,38 @@
     "state": "open",
     "logo": "assets/bumptech.png",
     "verified": "2026-12-17",
-    "upstream_title": "Fix DecodeJob class loading below API 24"
+    "upstream_title": "Fix DecodeJob class loading below API 24",
+    "domain": "mobile",
+    "updated_at": "2026-10-19T16:39:48Z"
+  },
+  {
+    "repo": "Mihirajmera/agent-access-review",
+    "number": 12,
+    "org": "Mihir Ajmera",
+    "title": "MCP configs that actually get discovered.",
+    "description": "Added Python parsing for MCP JSON configurations with comments and trailing commas, preserving quoted strings and secret redaction.",
+    "logo": "",
+    "state": "merged",
+    "url": "https://github.com/Mihirajmera/agent-access-review/pull/12",
+    "verified": "2026-12-17",
+    "domain": "ai",
+    "concept": "MCP \u00b7 Python \u00b7 Developer tools",
+    "updated_at": "2026-10-21T16:47:31Z",
+    "upstream_title": "Parse MCP JSON configs with comments and trailing commas"
+  },
+  {
+    "repo": "Mihirajmera/llm-redteam-evidence",
+    "number": 12,
+    "org": "Mihir Ajmera",
+    "title": "Make missing evaluation coverage visible.",
+    "description": "Added per-control errored-attempt counts to Markdown reports, so timeouts and provider failures are visible without distorting scored attack rates.",
+    "logo": "",
+    "state": "merged",
+    "url": "https://github.com/Mihirajmera/llm-redteam-evidence/pull/12",
+    "verified": "2026-12-17",
+    "domain": "ai",
+    "concept": "LLM evaluation \u00b7 Python \u00b7 Reporting",
+    "updated_at": "2026-10-21T16:47:36Z",
+    "upstream_title": "Show errored attempts per control in Markdown reports"
   }
 ]
