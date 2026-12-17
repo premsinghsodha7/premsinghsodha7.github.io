@@ -1,7 +1,8 @@
-import { renderAnswer } from './chat-format.js?v=natural-r2-20261218';
+import {createWordReveal} from './chat-reveal.js?v=stream-20261218';
+import { renderAnswer } from './chat-format.js?v=stream-20261218';
 import { safeSource, whatsappLink, emailPayload } from './assistant-core.js';
-import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=natural-r2-20261218';
-import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=natural-r2-20261218';
+import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=stream-20261218';
+import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=stream-20261218';
 
 const chat = document.querySelector('#insights-dialog');
 const contact = document.querySelector('#project-dialog');
@@ -13,7 +14,7 @@ const stateLabel = chat.querySelector('.insights-state');
 const suggestions = chat.querySelector('.insights-suggestions');
 const contactForm = contact.querySelector('form');
 const contactStatus = contact.querySelector('.project-status');
-let knowledge = [], config, endpoint = null, hostedConfig = {}, busy = false, job = 0, activeReply, activeController, activePreviewTimer;
+let knowledge = [], config, endpoint = null, hostedConfig = {}, busy = false, job = 0, activeReply, activeController, activePreviewTimer, activeReveal;
 let conversation = [];
 const openers = new WeakMap();
 let sendingEmail = false;
@@ -72,7 +73,7 @@ window.visualViewport?.addEventListener('resize',fitChatViewport);
 window.visualViewport?.addEventListener('scroll',fitChatViewport);
 addEventListener('resize',fitChatViewport);
 
-const readData = path => fetch(`${path}?v=natural-r2-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
+const readData = path => fetch(`${path}?v=stream-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
 const factsReady=readData('data/assistant-knowledge.json').then(data=>{
   if(Array.isArray(data.records))knowledge=data.records;
   if(!busy)status(knowledge.length?'Let’s explore Prem’s work':'The guide is taking a moment to connect');
@@ -132,13 +133,12 @@ for (const dialog of [chat, contact]) dialog.addEventListener('close', () => {
 });
 
 function paintReply(target,reply,context,mode='facts') {
-  target.row.classList.remove('reply-pending');target.row.dataset.mode=mode;
+  target.row.classList.remove('reply-pending','reply-streaming');target.row.dataset.mode=mode;
   renderAnswer(target.body,replyText(reply,knowledge,context));
   target.row.classList.add('reply-arrived');
   target.row.querySelector('.reply-typing')?.remove();
   sources(target.row,reply.ids.map(id=>knowledge.find(record=>record.id===id)).filter(Boolean));
-  suggest(reply);scrollLog();
-  log.scrollTop=Math.max(0,target.row.offsetTop-log.offsetTop-10);
+  suggest(reply);if(!target.row.dataset.streamed){scrollLog();log.scrollTop=Math.max(0,target.row.offsetTop-log.offsetTop-10);}
 }
 function remember(question,reply) {
   if(['hello','thanks'].includes(reply.kind))return;
@@ -148,30 +148,49 @@ async function answer(question) {
   const text=String(question || '').trim().slice(0,600);if(busy || text.length<2)return;
   setBusy(true);const requestJob=++job;const context=contextFor(conversation);
   query.value='';sizeComposer();message('user',text);
-  const target=message('assistant','Connecting the dots in Prem’s work…');activeReply=target;
+  const target=message('assistant','Exploring Prem’s work…');activeReply=target;
   target.row.classList.add('reply-pending');
   const dots=element('span','reply-typing');dots.setAttribute('aria-hidden','true');
-  for(let i=0;i<3;i++)dots.append(element('i',''));target.row.append(dots);scrollLog();status('Thinking about that…');
+  const orbit=element('span','thinking-orbit','✦');const pulses=element('span','thinking-dots');
+  for(let i=0;i<3;i++)pulses.append(element('i',''));dots.append(orbit,pulses);target.row.append(dots);scrollLog();status('Thinking it through…');
   await factsReady;if(requestJob!==job)return;
   const fallback=localReply(text,context,knowledge);
-  activePreviewTimer=setTimeout(()=>{if(requestJob===job){target.body.textContent='Working through the details…';status('Working through the project details…');}},5000);
+  activePreviewTimer=setTimeout(()=>{if(requestJob===job && !target.row.classList.contains('reply-streaming')){target.body.textContent='Checking the project details…';status('Connecting the details…');}},5000);
   await hostReady;if(requestJob!==job)return;
   if(!endpoint || ['hello','thanks'].includes(fallback.kind)) {
     clearTimeout(activePreviewTimer);paintReply(target,fallback,context);remember(text,fallback);activeReply=undefined;setBusy(false);status('Where shall we go next?');return;
   }
   const controller=new AbortController();activeController=controller;
   const timeout=setTimeout(()=>controller.abort(),Math.min(30000,Math.max(3000,Number(hostedConfig.timeoutMs)||28000)));
+  const instant=()=>matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.dataset.motion==='paused' || document.hidden;
+  const reveal=createWordReveal({instant,paint:content=>{
+    if(requestJob!==job)return;
+    const follow=log.scrollHeight-log.scrollTop-log.clientHeight<85;
+    renderAnswer(target.body,content);if(follow)scrollLog();
+  }});activeReveal=reveal;
   try {
-    const payload=await askHosted(endpoint,text,controller.signal,fetch,context);
+    const payload=await askHosted(endpoint,text,controller.signal,fetch,context,partial=>{
+      if(requestJob!==job)return;
+      const valid=remoteFacts(partial,knowledge);if(!valid)throw Error('Invalid partial answer');
+      clearTimeout(activePreviewTimer);
+      target.row.classList.remove('reply-pending');target.row.classList.add('reply-streaming');target.row.dataset.streamed='true';
+      target.row.querySelector('.reply-typing')?.remove();status('Writing an answer…');reveal.push(valid.answer);
+    });
+    clearTimeout(timeout);
     if(requestJob!==job)return;
     const reply=remoteFacts(payload,knowledge);if(!reply)throw Error('Invalid portfolio answer');
-    clearTimeout(activePreviewTimer);paintReply(target,reply,context,reply.mode);remember(text,reply);
+    clearTimeout(activePreviewTimer);
+    if(reply.mode==='ai') {
+      target.row.classList.remove('reply-pending');target.row.classList.add('reply-streaming');target.row.querySelector('.reply-typing')?.remove();
+      target.row.dataset.streamed='true';status('Writing an answer…');await reveal.finish(reply.answer);if(requestJob!==job)return;
+    } else reveal.stop();
+    paintReply(target,reply,context,reply.mode);remember(text,reply);
     status(reply.mode==='ai'?'Ask a follow-up — I’m with you':/limit/.test(payload.reason || '')?'AI limit reached · your portfolio guide still works':'Here’s what’s published');
   } catch {
-    if(requestJob===job){paintReply(target,fallback,context);remember(text,fallback);status('Here’s what’s published · AI is taking a break');}
+    if(requestJob===job){reveal.stop();delete target.row.dataset.streamed;paintReply(target,fallback,context);remember(text,fallback);status('Here’s what’s published · AI is taking a break');}
   } finally {
     clearTimeout(timeout);clearTimeout(activePreviewTimer);
-    if(requestJob===job){activeController=undefined;activeReply=undefined;setBusy(false);}
+    if(requestJob===job){activeController=undefined;activeReply=undefined;activeReveal=undefined;setBusy(false);}
   }
 }
 chat.querySelector('form').addEventListener('submit',event=>{event.preventDefault();answer(query.value);});
@@ -180,8 +199,8 @@ query.addEventListener('keydown',event=>{
 });
 suggestions.addEventListener('click',event=>{const button=event.target.closest('[data-question]');if(button)answer(button.dataset.question);});
 function interrupt() {
-  job++;clearTimeout(activePreviewTimer);activeController?.abort();activeController=undefined;
-  if(activeReply?.row.classList.contains('reply-pending')) {
+  job++;clearTimeout(activePreviewTimer);activeReveal?.stop();activeReveal=undefined;activeController?.abort();activeController=undefined;
+  if(activeReply) {
     activeReply.row.remove();const note=message('assistant','Paused. Ask whenever you’re ready to continue.');note.row.dataset.mode='paused';
   }
   activeReply=undefined;setBusy(false);status('Ready when you are');
@@ -231,7 +250,7 @@ contactForm.addEventListener('submit', async event => {
   } catch (error) { contactFeedback(error.name === 'TimeoutError' ? 'The relay is taking too long to confirm. Please wait before retrying to avoid duplicate messages. Your draft is still here.' : error.message || 'The message could not be sent. Your draft is still here.', 'error'); }
   finally { sendingEmail = false; lock(false); }
 });
-function motionVisibility(){document.body.classList.toggle('chat-page-hidden',document.hidden);}
+function motionVisibility(){document.body.classList.toggle('chat-page-hidden',document.hidden);if(document.hidden)activeReveal?.flush();}
 document.addEventListener('visibilitychange',motionVisibility);motionVisibility();
 addEventListener('pagehide',interrupt);
 addEventListener('pageshow',event=>{if(event.persisted)status('Welcome back. Pick up where we left off.');});
