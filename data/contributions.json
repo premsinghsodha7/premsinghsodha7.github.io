@@ -6,9 +6,9 @@
     "title": "Distinct recordings, correct playback",
     "description": "Included frame rate in animation report hashes so recordings at different speeds do not overwrite each other.",
     "logo": "assets/cashapp.png",
-    "state": "open",
+    "state": "merged",
     "url": "https://github.com/cashapp/paparazzi/pull/2532",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Include frame rate in video report hashes"
   },
   {
@@ -20,7 +20,7 @@
     "logo": "assets/kotlin.png",
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/383",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Compare identical immutable sublist ranges without traversal"
   },
   {
@@ -32,7 +32,7 @@
     "logo": "assets/kotlin.png",
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/382",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Preserve ordered map builder cache on no-op entry updates"
   },
   {
@@ -44,7 +44,7 @@
     "logo": "assets/kotlin.png",
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/381",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Preserve empty set identity when retaining elements"
   },
   {
@@ -56,7 +56,7 @@
     "logo": "assets/kotlin.png",
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/380",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Preserve ordered map builder iterator state when lookup throws"
   },
   {
@@ -68,7 +68,7 @@
     "logo": "assets/kotlin.png",
     "state": "open",
     "url": "https://github.com/Kotlin/kotlinx.collections.immutable/pull/379",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Preserve ordered set iterator state when lookup throws"
   },
   {
@@ -80,7 +80,7 @@
     "url": "https://github.com/uber/AutoDispose/pull/551",
     "state": "merged",
     "logo": "assets/uber.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Restore Error Prone checker service registration"
   },
   {
@@ -92,7 +92,7 @@
     "url": "https://github.com/googlemaps/android-maps-compose/pull/1045",
     "state": "merged",
     "logo": "assets/googlemaps.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "fix(widgets): preserve fractional scale bar distances"
   },
   {
@@ -102,9 +102,9 @@
     "title": "Reliable playback state",
     "description": "Corrected loading state when ExoPlayer reaches the end of playback.",
     "url": "https://github.com/androidx/media/pull/3473",
-    "state": "open",
+    "state": "closed",
     "logo": "assets/androidx.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Clear loading state when playback ends"
   },
   {
@@ -116,7 +116,7 @@
     "url": "https://github.com/microsoft/fluentui-android/pull/843",
     "state": "open",
     "logo": "assets/microsoft.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Preserve horizontal fling velocity in vertical drawer connections"
   },
   {
@@ -128,7 +128,7 @@
     "url": "https://github.com/airbnb/lottie-android/pull/2745",
     "state": "open",
     "logo": "assets/airbnb.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Key interpolator cache by exact control points"
   },
   {
@@ -140,7 +140,7 @@
     "url": "https://github.com/bumptech/glide/pull/5789",
     "state": "open",
     "logo": "assets/bumptech.png",
-    "verified": "2026-11-04",
+    "verified": "2026-12-17",
     "upstream_title": "Fix DecodeJob class loading below API 24"
   }
 ]
