@@ -1,0 +1,57 @@
+[
+  {
+    "name": "FintechFlowKMP",
+    "title": "Finance, with a clearer view.",
+    "category": "kmp",
+    "tag": "COMPOSE MULTIPLATFORM",
+    "image": "FintechFlowKMP.png",
+    "color": "#95c8aa",
+    "description": "A shared finance dashboard exploring reusable Compose UI across mobile and desktop targets.",
+    "platform": "Android \u00b7 iOS framework \u00b7 Desktop",
+    "note": "Personal portfolio demo with sample financial data. The repository documents the platform configuration and build setup."
+  },
+  {
+    "name": "RoamlyKMP",
+    "title": "Room for the good bits.",
+    "category": "kmp",
+    "tag": "TRAVEL & SHARED UI",
+    "image": "roamly-preview.svg",
+    "color": "#9acbd0",
+    "description": "Trips, itineraries, budgets, and packing brought into one calm travel-planning interface.",
+    "platform": "Android \u00b7 iOS framework \u00b7 Desktop",
+    "note": "The repository vector preview shows a fictional trip. The shared iOS framework is identified separately from a complete iOS host app."
+  },
+  {
+    "name": "ComposeKit",
+    "title": "Small pieces. One design language.",
+    "category": "android",
+    "tag": "ANDROID COMPONENT LIBRARY",
+    "image": "ComposeKit-screen.png",
+    "color": "#b6a6d2",
+    "description": "Reusable action buttons, balance cards, and amount fields for consistent Android finance interfaces.",
+    "platform": "Android \u00b7 Jetpack Compose",
+    "note": "Presentation-only components, designed for reuse in a host app. No payment processing or financial data storage."
+  },
+  {
+    "name": "HabitGardenKMP",
+    "title": "A little progress, every day.",
+    "category": "kmp",
+    "tag": "MULTIPLATFORM HABIT COMPANION",
+    "image": "HabitGardenKMP.png",
+    "color": "#adc6a0",
+    "description": "A gentler habit companion, exploring shared Compose interfaces and everyday routines.",
+    "platform": "Android \u00b7 iOS framework \u00b7 Desktop",
+    "note": "Personal portfolio project with demonstration data. Explore the source for supported targets and app setup."
+  },
+  {
+    "name": "PantryPal",
+    "title": "A little order in the kitchen.",
+    "category": "android",
+    "tag": "EVERYDAY ANDROID TOOLS",
+    "image": "PantryPal-screen.png",
+    "color": "#d9b48c",
+    "description": "Pantry organization and meal planning shaped into a considered native Android interface.",
+    "platform": "Android \u00b7 Kotlin",
+    "note": "An Android portfolio demo with sample pantry items. The repository includes the source and project setup."
+  }
+]
