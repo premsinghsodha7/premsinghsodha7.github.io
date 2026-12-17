@@ -36,11 +36,24 @@
     document.querySelectorAll('[data-filter]').forEach(other => { other.classList.toggle('active', other === button); other.setAttribute('aria-pressed', String(other === button)); });
     let visible = 0;
     document.querySelectorAll('[data-category]').forEach(card => {
-      card.hidden = filter !== 'all' && card.dataset.category !== filter;
+      card.hidden = filter !== 'all' && !card.dataset.category.split(/\s+/).includes(filter);
       if (!card.hidden) { visible++; card.classList.remove('reveal-pending'); }
     });
     const count = document.querySelector('.filter-note');
     if (count) count.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'}`;
+    dispatchEvent(new Event('prem-layout-change'));
+  }));
+  body.dataset.aiStep = 'context';
+  document.querySelectorAll('button[data-ai-step]').forEach(button => button.addEventListener('click', () => {
+    const step = button.dataset.aiStep;
+    body.dataset.aiStep = step;
+    document.querySelectorAll('button[data-ai-step]').forEach(other => {
+      const selected = other === button;
+      other.classList.toggle('active', selected);
+      other.setAttribute('aria-pressed', String(selected));
+    });
+    document.querySelectorAll('[data-ai-panel]').forEach(panel => { panel.hidden = panel.dataset.aiPanel !== step; });
+    dispatchEvent(new CustomEvent('prem-ai-step-change', { detail: { step } }));
     dispatchEvent(new Event('prem-layout-change'));
   }));
   const assembly = document.querySelector('.assembly-toggle');
