@@ -15,7 +15,7 @@
     "https://github.com/Mihirajmera/agent-access-review/pull/12",
     "https://github.com/Mihirajmera/llm-redteam-evidence/pull/12"
   ],
-  "scope": "Provider/API explorer snippets are illustrative. The portfolio assistant shows instant published facts without a model download or visitor credentials. Cloudflare Workers AI refines public source selection through a bounded server endpoint; genuine source-ID inference was verified on 18 December 2026. No prediction service is connected.",
+  "scope": "Provider/API explorer snippets are illustrative. Prem’s AI guide supports follow-up questions using up to three recent questions and public topic references. Cloudflare Workers AI selects validated source sentences; the website renders only published details and friendly fixed-language prompts. Visitors need no model download or credentials. No prediction service is connected.",
   "ecosystem_exploration": [
     "Mistral",
     "Hugging Face",

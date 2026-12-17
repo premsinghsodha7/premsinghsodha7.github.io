@@ -319,6 +319,22 @@
       ],
       "text": "Prem’s independent practice combines Python, model APIs, retrieval, prompt evaluation, supervised agents, and mobile exploration across Android, iOS integration, Flutter, KMP, and CMP. AIEngineeringLab and AgentPilot contain public project work; upstream contributions cover mobile libraries and AI tooling. This section describes personal projects and learning, not an additional employer role.",
       "url": "portfolio.html#independent-practice"
+    },
+    {
+      "id": "agentpilot",
+      "title": "AgentPilot",
+      "keywords": [
+        "agentpilot",
+        "browser",
+        "vision",
+        "ollama",
+        "qwen",
+        "playwright",
+        "agent",
+        "approvals"
+      ],
+      "text": "AgentPilot is an experimental local workbench connecting Ollama vision models with a separate browser session, explicit action approvals, revision guidance, and an activity export. Local vision inference and action approvals require an installed model and a user-controlled runtime. The allowlist is not a network sandbox; model output requires review.",
+      "url": "portfolio.html#lab-agentpilot"
     }
   ]
 }
