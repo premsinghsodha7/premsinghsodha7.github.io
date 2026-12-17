@@ -1,4 +1,4 @@
-// One shared renderer follows four narrative anchors; content and navigation never depend on it.
+// One shared renderer follows the personal identity and technical narrative anchors; content and navigation never depend on it.
 const canvas = document.querySelector('#world-canvas');
 const body = document.body;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6,6 +6,7 @@ const anchors = [...document.querySelectorAll('[data-world]')].map(section => ({
   element: section.querySelector('.world-anchor'), stage: section.dataset.world
 })).filter(anchor => anchor.element);
 let paused = body.dataset.motion === 'paused' || reduced.matches;
+let overlayPaused = body.classList.contains('overlay-open');
 let exploded = body.dataset.assembly !== 'assembled';
 let aiStep = body.dataset.aiStep || 'context';
 try {
@@ -70,8 +71,8 @@ try {
   ctx.fillStyle = '#f1f3e6'; ctx.font = 'bold 78px sans-serif'; ctx.fillText('Intent.', 52, 445); ctx.fillText('Context.', 52, 550);
   ctx.fillStyle = '#d6edab'; ctx.fillText('Experience.', 52, 655);
   ctx.strokeStyle = '#b9d69d55'; ctx.beginPath(); ctx.moveTo(52, 1000); ctx.lineTo(588, 1000); ctx.stroke();
-  ctx.fillStyle = '#b6cbb2'; ctx.font = '25px sans-serif'; ctx.fillText('Android at the core.', 52, 1070); ctx.fillText('Intelligence with a human interface.', 52, 1120);
-  ctx.fillStyle = '#8da582'; ctx.font = '19px sans-serif'; ctx.fillText('MOBILE CRAFT / AI CURIOSITY / DUBAI', 52, 1300);
+  ctx.fillStyle = '#b6cbb2'; ctx.font = '25px sans-serif'; ctx.fillText('Engineering at the core.', 52, 1070); ctx.fillText('Intelligence with a human interface.', 52, 1120);
+  ctx.fillStyle = '#8da582'; ctx.font = '19px sans-serif'; ctx.fillText('MOBILE / APPLIED AI / DUBAI', 52, 1300);
   const brandTexture = new THREE.CanvasTexture(screenCanvas); brandTexture.colorSpace = THREE.SRGBColorSpace;
   const screenMaterial = new THREE.MeshBasicMaterial({ map: brandTexture, toneMapped: false });
   const displayGeometry = new THREE.ShapeGeometry(rounded(1.64, 3.66, .16));
@@ -187,11 +188,11 @@ try {
     renderer.setScissorTest(false); renderer.clear();
     if (!active) { body.dataset.worldStage = 'rest'; return; }
     const delta = Math.min((time - last) / 1000 || 0, .05); last = time;
-    if (!paused) spin += delta;
-    const box = active.box; const layers = active.stage === 'layers'; const orbit = active.stage === 'orbit'; const intelligence = active.stage === 'intelligence'; const showNeural = intelligence || active.stage === 'hero';
+    if (!paused && !overlayPaused) spin += delta;
+    const box = active.box; const layers = active.stage === 'layers'; const orbit = active.stage === 'orbit'; const intelligence = active.stage === 'intelligence'; const identity = active.stage === 'identity'; const showNeural = intelligence || identity || active.stage === 'hero';
     body.dataset.worldStage = active.stage;
-    device.visible = !orbit; satellites.visible = false; haloGroup.visible = !orbit; contact.visible = orbit;
-    neural.visible = signals.visible = routeLine.visible = stars.visible = showNeural;
+    device.visible = !orbit && !identity; satellites.visible = false; haloGroup.visible = !orbit; contact.visible = orbit;
+    neural.visible = stars.visible = showNeural; signals.visible = routeLine.visible = showNeural && !identity;
     intelligenceLight.intensity = showNeural ? 22 : 0;
     const desiredTexture = intelligence ? brandTexture : (portfolioTexture || brandTexture);
     if (screenMaterial.map !== desiredTexture) { screenMaterial.map = desiredTexture; screenMaterial.needsUpdate = true; }
@@ -206,7 +207,7 @@ try {
     device.scale.setScalar(layers ? .85 : intelligence ? .76 : 1);
     const phase = aiStep === 'response' ? 1 : aiStep === 'prediction' ? 2 : aiStep === 'review' ? 3 : 0;
     const phaseColors = [0x8bdced, 0xb5a5f5, 0x9bdfbd, 0xe2c18e];
-    neuralColor.setHex(phaseColors[phase]);
+    neuralColor.setHex(identity ? 0xf3bc8d : phaseColors[phase]);
     nodeMaterial.color.copy(neuralColor); nodeMaterial.emissive.copy(neuralColor).multiplyScalar(.4);
     networkMaterial.color.copy(neuralColor); filamentMaterial.color.copy(neuralColor); glowMaterial.color.copy(neuralColor); signalMaterial.color.copy(neuralColor);
     const targetMorphology = intelligence && phase === 2 ? 1 : 0;
@@ -221,8 +222,8 @@ try {
       edgePositions.setXYZ(i * 2, first.x, first.y, first.z); edgePositions.setXYZ(i * 2 + 1, second.x, second.y, second.z);
     });
     edgePositions.needsUpdate = true;
-    neural.position.set(intelligence ? -.75 : -1.25, intelligence ? .2 : .9, -.35);
-    neural.scale.setScalar(intelligence ? 1.28 + phase * .03 : .82);
+    neural.position.set(identity ? 0 : intelligence ? -.75 : -1.25, identity ? .1 : intelligence ? .2 : .9, -.35);
+    neural.scale.setScalar(identity ? 1.75 : intelligence ? 1.28 + phase * .03 : .82);
     neural.rotation.set(.15 + mouseY * .12, t * .1 + mouseX * .16, .18);
     filament.rotation.set(t * .09, t * -.12, .4); intelligenceCore.rotation.y = t * -.14; fieldOrbits.rotation.z = t * .06;
     stars.rotation.y = t * .018;
@@ -239,13 +240,13 @@ try {
     contact.rotation.set(.28 + mouseY * .1, t * .12 + mouseX * .25, .25);
     core.rotation.y = t * -.18; wire.rotation.x = t * .15;
     const narrow = box.width < 450;
-    camera.position.z = orbit ? 6.9 : layers ? (narrow ? 9.2 : 8.7) : intelligence ? (narrow ? 8.8 : 8.1) : (narrow ? 9.1 : 8.5);
+    camera.position.z = identity ? (narrow ? 8.3 : 7.8) : orbit ? 6.9 : layers ? (narrow ? 9.2 : 8.7) : intelligence ? (narrow ? 8.8 : 8.1) : (narrow ? 9.1 : 8.5);
     camera.aspect = box.width / box.height; camera.updateProjectionMatrix();
     renderer.setViewport(box.left, viewHeight - box.bottom, box.width, box.height);
     renderer.setScissor(Math.max(0, box.left), Math.max(0, viewHeight - box.bottom), Math.min(box.width, viewWidth - Math.max(0, box.left)), Math.min(box.height, viewHeight - Math.max(0, box.top)));
     renderer.setScissorTest(true); renderer.render(scene, camera); renderer.setScissorTest(false);
     body.classList.add('world-ready');
-    if (!paused || Math.abs(targetSeparation - separation) > .002 || Math.abs(targetMorphology - morphology) > .002) frame = requestAnimationFrame(render);
+    if (!overlayPaused && (!paused || Math.abs(targetSeparation - separation) > .002 || Math.abs(targetMorphology - morphology) > .002)) frame = requestAnimationFrame(render);
   }
   anchors.forEach(anchor => {
     anchor.element.addEventListener('pointermove', event => {
@@ -260,6 +261,7 @@ try {
   addEventListener('resize', resize, { passive: true });
   addEventListener('prem-layout-change', layoutChanged);
   addEventListener('prem-motion-change', event => { paused = event.detail.paused; schedule(); });
+  addEventListener('prem-overlay-change', event => { overlayPaused = event.detail.paused; schedule(); });
   addEventListener('prem-ai-step-change', event => { aiStep = event.detail.step; schedule(); });
   addEventListener('prem-assembly-change', event => { exploded = event.detail.exploded; schedule(); });
   document.addEventListener('visibilitychange', () => {

@@ -1,0 +1,99 @@
+[
+  {
+    "name": "LedgerCopilot",
+    "type": "CAPSTONE / LOCAL AI AGENT",
+    "title": "A support agent with evidence in the loop.",
+    "description": "A Python workspace connecting local Qwen through Ollama with policy retrieval, allowlisted read-only tools, and a redacted execution trace.",
+    "tags": [
+      "Python",
+      "Qwen \u00b7 Ollama",
+      "Policy retrieval",
+      "Read-only tools"
+    ],
+    "note": "Synthetic data only; no real banking integration. The screenshot shows the offline deterministic demo. The repository also includes a separate Ollama model path, a bounded tool loop, and heuristic regression cases.",
+    "image": "ledger-copilot-demo.jpg",
+    "caption": "Actual offline demo UI \u00b7 synthetic support scenario",
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/LedgerCopilot",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98"
+  },
+  {
+    "name": "PromptGauge",
+    "type": "PROMPT EVALUATION / BROWSER WORKBENCH",
+    "title": "Catch the regression before the release.",
+    "description": "Compare baseline and candidate prompts on the same golden set. Inspect outputs, lexical checks, JSON validity, and newly failing cases.",
+    "tags": [
+      "Python",
+      "Golden examples",
+      "Regression comparison",
+      "Compatible API adapter"
+    ],
+    "note": "The screenshot uses the built-in simulator and sample dataset, not a model benchmark. Deterministic checks do not establish factual correctness or overall model quality.",
+    "image": "prompt-gauge-demo.jpg",
+    "caption": "Actual simulator UI \u00b7 illustrative evaluation results",
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/PromptGauge",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98"
+  },
+  {
+    "name": "ContextForge",
+    "type": "RETRIEVAL / EXPLAINABLE BASELINE",
+    "title": "See why a passage was retrieved.",
+    "description": "A local Markdown retrieval lab using BM25 ranking, source identifiers, and labeled queries for Recall@k and MRR.",
+    "tags": [
+      "Python",
+      "BM25",
+      "Recall@k \u00b7 MRR",
+      "Local Markdown"
+    ],
+    "note": "Retrieval evaluation only. It does not call a language model, embed documents, or validate generated answers.",
+    "command": "python -m contextforge",
+    "lines": [
+      "Markdown corpus / labeled queries",
+      "chunk \u2192 rank \u2192 inspect",
+      "BM25 \u00b7 Recall@k \u00b7 MRR"
+    ],
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/ContextForge",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98"
+  },
+  {
+    "name": "ModelDock",
+    "type": "MODEL APIs / READINESS PROBE",
+    "title": "Inspect the endpoint before the experience.",
+    "description": "A CLI probe for OpenAI-compatible servers: inspect model inventory, make a controlled request, and report observed latency and reported token use.",
+    "tags": [
+      "Python",
+      "HTTP APIs",
+      "Inventory & inference",
+      "Latency inspection"
+    ],
+    "note": "Readiness means a single request succeeded. It is not a quality benchmark or a capacity guarantee; token use appears only when the provider reports it.",
+    "command": "python -m modeldock",
+    "lines": [
+      "GET /models  \u00b7  inventory",
+      "POST /chat/completions",
+      "HTTP status \u00b7 latency \u00b7 reported usage"
+    ],
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/ModelDock",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98"
+  },
+  {
+    "name": "SafePrompt",
+    "type": "LOCAL REDACTION / PROMPT PREFLIGHT",
+    "title": "Review the text before it leaves.",
+    "description": "A local scanner that redacts common email and phone patterns plus Luhn-valid payment-card patterns from prompt text.",
+    "tags": [
+      "Python",
+      "Local processing",
+      "Pattern matching",
+      "JSON output"
+    ],
+    "note": "An educational pattern scanner. It can miss identifying information and is not comprehensive anonymization or a DLP product.",
+    "command": "python -m safeprompt --json",
+    "lines": [
+      "Contact alex@example.com",
+      "Contact [EMAIL_REDACTED]",
+      "Local scan \u00b7 human review"
+    ],
+    "url": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/SafePrompt",
+    "reviewed_commit": "e0d73564f76511ce2733adbe7a2b8bfc0f380a98"
+  }
+]

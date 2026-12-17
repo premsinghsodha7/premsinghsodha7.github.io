@@ -115,32 +115,4 @@
       document.querySelectorAll('.reveal').forEach(el => { el.classList.add('reveal-pending'); reveal.observe(el); });
     }
   }
-  // Live statuses are optional enhancement. The verified state remains when API access is unavailable.
-  async function refreshStatuses() {
-    const badges = [...document.querySelectorAll('[data-pr]')];
-    const results = await Promise.allSettled(badges.map(async badge => {
-      const [repo, number] = badge.dataset.pr.split('#');
-      const key = `prem-pr-${repo}-${number}`;
-      let cached; try { cached = JSON.parse(sessionStorage.getItem(key)); } catch {}
-      let state;
-      if (cached && Date.now() - cached.at < 900000) state = cached.state || cached.data?.state;
-      else {
-        const response = await fetch(`https://api.github.com/repos/${repo}/pulls/${number}`, { signal: AbortSignal.timeout(5000), headers: { Accept: 'application/vnd.github+json' } });
-        if (!response.ok) return false;
-        const raw = await response.json();
-        if (raw.user?.login !== 'premsinghsodha7') return false;
-        state = raw.merged_at ? 'merged' : raw.state;
-        try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), state })); } catch {}
-      }
-      if (!['open', 'closed', 'merged'].includes(state)) return false;
-      badge.classList.remove('open', 'closed', 'merged'); badge.classList.add(state);
-      badge.textContent = state === 'merged' ? 'Merged' : state === 'open' ? 'Open PR' : 'Closed';
-      badge.title = 'Current status from GitHub';
-      return true;
-    }));
-    if (results.length && results.every(result => result.status === 'fulfilled' && result.value)) {
-      document.querySelectorAll('.contribution-date').forEach(el => { el.textContent = 'Status refreshed from GitHub'; });
-    }
-  }
-  refreshStatuses().catch(() => {});
 })();

@@ -1,0 +1,307 @@
+{
+  "verified": "2026-12-17",
+  "records": [
+    {
+      "id": "about",
+      "title": "About Prem",
+      "keywords": [
+        "about",
+        "who",
+        "background",
+        "dubai",
+        "lead",
+        "engineer"
+      ],
+      "text": "Prem Singh is based in Dubai, UAE, and presents his work as Lead Mobile Engineer and AI/LLM Engineer. His foundation includes Android, Kotlin, Jetpack Compose, mobile architecture, fintech, digital banking, and mentoring.",
+      "url": "index.html#craft"
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile engineering",
+      "keywords": [
+        "android",
+        "ios",
+        "flutter",
+        "kmp",
+        "cmp",
+        "compose",
+        "kotlin",
+        "java",
+        "dart",
+        "swift",
+        "multiplatform",
+        "architecture"
+      ],
+      "text": "Android and Kotlin are Prem’s core mobile foundation. His portfolio explores Jetpack Compose, Kotlin Multiplatform shared logic, Compose Multiplatform shared UI, Flutter experimentation, and iOS framework integration. Public KMP iOS frameworks are not complete iOS host apps.",
+      "url": "portfolio.html#mobile"
+    },
+    {
+      "id": "ai-lab",
+      "title": "AIEngineeringLab projects",
+      "keywords": [
+        "aiengineeringlab",
+        "ai",
+        "projects",
+        "lab"
+      ],
+      "text": "AIEngineeringLab brings together five Python projects: LedgerCopilot connects local Qwen/Ollama, policy retrieval and read-only synthetic tools; PromptGauge compares prompt regressions; ContextForge evaluates BM25 retrieval; ModelDock probes compatible model endpoints; SafePrompt redacts common identifier patterns. Explore each project’s source and scope in the portfolio.",
+      "url": "portfolio.html#ai-projects"
+    },
+    {
+      "id": "ai",
+      "title": "AI and model APIs",
+      "keywords": [
+        "ai",
+        "llm",
+        "python",
+        "openai",
+        "claude",
+        "anthropic",
+        "gemini",
+        "google",
+        "deepseek",
+        "glm",
+        "langchain",
+        "ollama",
+        "api",
+        "toolkit",
+        "models"
+      ],
+      "text": "Prem’s hands-on AI toolkit includes Python, OpenAI, Claude, Gemini, DeepSeek, GLM, LangChain, and Ollama. The API explorer illustrates provider request patterns. Hosted provider credentials are never requested by this website.",
+      "url": "portfolio.html#api-explorer"
+    },
+    {
+      "id": "experience",
+      "title": "Professional experience",
+      "keywords": [
+        "experience",
+        "career",
+        "banking",
+        "fintech",
+        "synechron",
+        "truck",
+        "leadership",
+        "mentor"
+      ],
+      "text": "The portfolio lists Lead Android Engineer at Synechron LLC from September 2022 to present, Lead Mobile Engineer at Truck It In from September 2021 to August 2022, and earlier Android roles at Microsysx, Visflick, and Afnato.",
+      "url": "portfolio.html#experience"
+    },
+    {
+      "id": "opensource",
+      "title": "Open-source contributions",
+      "keywords": [
+        "github",
+        "contribution",
+        "open",
+        "source",
+        "upstream",
+        "merged",
+        "mcp",
+        "redteam",
+        "python"
+      ],
+      "text": "The featured upstream collection was verified on 17 December 2026: five merged pull requests, eight open, and one closed unmerged. Merged work includes Google Maps Compose, Uber AutoDispose, Cash App Paparazzi, and two Python fixes in Mihir Ajmera’s AI/MCP tooling. These are curated counts, not all-time totals.",
+      "url": "portfolio.html#open-source"
+    },
+    {
+      "id": "contact",
+      "title": "Discuss a project",
+      "keywords": [
+        "contact",
+        "hire",
+        "hiring",
+        "budget",
+        "price",
+        "cost",
+        "rate",
+        "availability",
+        "email",
+        "whatsapp",
+        "connect",
+        "project",
+        "enquiry"
+      ],
+      "text": "For a project conversation, use the contact options on this website. The project brief can open WhatsApp with your message ready for you to review and send. Current availability, rates, and commitments must be discussed directly with Prem. The assistant cannot send messages or make commitments on his behalf.",
+      "url": "portfolio.html#contact"
+    },
+    {
+      "id": "writing",
+      "title": "Writing and profiles",
+      "keywords": [
+        "writing",
+        "article",
+        "dev",
+        "hashnode",
+        "linkedin",
+        "profile",
+        "blog"
+      ],
+      "text": "Prem writes on DEV Community about Android, Compose, debugging, state, and AI interfaces. His published AI response-card article is a UI example with caller-supplied text, not a model integration. He also links to Hashnode, LinkedIn, and GitHub from his personal hub.",
+      "url": "index.html#writing"
+    },
+    {
+      "id": "prediction",
+      "title": "Prediction and evaluation",
+      "keywords": [
+        "prediction",
+        "predictive",
+        "classification",
+        "evaluation",
+        "retrieval",
+        "rag",
+        "embedding",
+        "bm25"
+      ],
+      "text": "Predictive systems and decision support are part of Prem’s stated engineering focus. ContextForge measures lexical BM25 retrieval, not embeddings or generated answers. PromptGauge uses deterministic regression checks. Demo results are not general model-quality or production benchmarks.",
+      "url": "portfolio.html#ai"
+    },
+    {
+      "id": "ledgercopilot",
+      "title": "LedgerCopilot",
+      "keywords": [
+        "ledgercopilot",
+        "Python",
+        "Qwen · Ollama",
+        "Policy retrieval",
+        "Read-only tools"
+      ],
+      "text": "A Python workspace connecting local Qwen through Ollama with policy retrieval, allowlisted read-only tools, and a redacted execution trace. Synthetic data only; no real banking integration. The screenshot shows the offline deterministic demo. The repository also includes a separate Ollama model path, a bounded tool loop, and heuristic regression cases.",
+      "url": "portfolio.html#lab-ledgercopilot"
+    },
+    {
+      "id": "promptgauge",
+      "title": "PromptGauge",
+      "keywords": [
+        "promptgauge",
+        "Python",
+        "Golden examples",
+        "Regression comparison",
+        "Compatible API adapter"
+      ],
+      "text": "Compare baseline and candidate prompts on the same golden set. Inspect outputs, lexical checks, JSON validity, and newly failing cases. The screenshot uses the built-in simulator and sample dataset, not a model benchmark. Deterministic checks do not establish factual correctness or overall model quality.",
+      "url": "portfolio.html#lab-promptgauge"
+    },
+    {
+      "id": "contextforge",
+      "title": "ContextForge",
+      "keywords": [
+        "contextforge",
+        "Python",
+        "BM25",
+        "Recall@k · MRR",
+        "Local Markdown"
+      ],
+      "text": "A local Markdown retrieval lab using BM25 ranking, source identifiers, and labeled queries for Recall@k and MRR. Retrieval evaluation only. It does not call a language model, embed documents, or validate generated answers.",
+      "url": "portfolio.html#lab-contextforge"
+    },
+    {
+      "id": "modeldock",
+      "title": "ModelDock",
+      "keywords": [
+        "modeldock",
+        "Python",
+        "HTTP APIs",
+        "Inventory & inference",
+        "Latency inspection"
+      ],
+      "text": "A CLI probe for OpenAI-compatible servers: inspect model inventory, make a controlled request, and report observed latency and reported token use. Readiness means a single request succeeded. It is not a quality benchmark or a capacity guarantee; token use appears only when the provider reports it.",
+      "url": "portfolio.html#lab-modeldock"
+    },
+    {
+      "id": "safeprompt",
+      "title": "SafePrompt",
+      "keywords": [
+        "safeprompt",
+        "Python",
+        "Local processing",
+        "Pattern matching",
+        "JSON output"
+      ],
+      "text": "A local scanner that redacts common email and phone patterns plus Luhn-valid payment-card patterns from prompt text. An educational pattern scanner. It can miss identifying information and is not comprehensive anonymization or a DLP product.",
+      "url": "portfolio.html#lab-safeprompt"
+    },
+    {
+      "id": "fintechflowkmp",
+      "title": "FintechFlowKMP",
+      "keywords": [
+        "fintechflowkmp",
+        "kmp",
+        "cmp",
+        "COMPOSE MULTIPLATFORM"
+      ],
+      "text": "A shared finance dashboard exploring reusable Compose UI across mobile and desktop targets. Android · iOS framework · Desktop. Personal portfolio demo with sample financial data. The repository documents the platform configuration and build setup.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "roamlykmp",
+      "title": "RoamlyKMP",
+      "keywords": [
+        "roamlykmp",
+        "kmp",
+        "cmp",
+        "TRAVEL & SHARED UI"
+      ],
+      "text": "Trips, itineraries, budgets, and packing brought into one calm travel-planning interface. Android · iOS framework · Desktop. The repository vector preview shows a fictional trip. The shared iOS framework is identified separately from a complete iOS host app.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "composekit",
+      "title": "ComposeKit",
+      "keywords": [
+        "composekit",
+        "android",
+        "ANDROID COMPONENT LIBRARY"
+      ],
+      "text": "Reusable action buttons, balance cards, and amount fields for consistent Android finance interfaces. Android · Jetpack Compose. Presentation-only components, designed for reuse in a host app. No payment processing or financial data storage.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "habitgardenkmp",
+      "title": "HabitGardenKMP",
+      "keywords": [
+        "habitgardenkmp",
+        "kmp",
+        "cmp",
+        "MULTIPLATFORM HABIT COMPANION"
+      ],
+      "text": "A gentler habit companion, exploring shared Compose interfaces and everyday routines. Android · iOS framework · Desktop. Personal portfolio project with demonstration data. Explore the source for supported targets and app setup.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "pantrypal",
+      "title": "PantryPal",
+      "keywords": [
+        "pantrypal",
+        "android",
+        "EVERYDAY ANDROID TOOLS"
+      ],
+      "text": "Pantry organization and meal planning shaped into a considered native Android interface. Android · Kotlin. An Android portfolio demo with sample pantry items. The repository includes the source and project setup.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "a11ylenskmp",
+      "title": "A11yLensKMP",
+      "keywords": [
+        "a11ylenskmp",
+        "kmp",
+        "cmp",
+        "accessibility",
+        "ACCESSIBILITY · SHARED COMPOSE UI"
+      ],
+      "text": "An interactive workbench for sample color contrast, touch targets, larger text, and design-review conversations. Android · iOS framework · Desktop. Original repository vector preview with local sample content. A learning and review aid, not an automated scanner or a certification. iOS is a shared framework, not a complete host app.",
+      "url": "portfolio.html#projects"
+    },
+    {
+      "id": "receiptlenskmp",
+      "title": "ReceiptLensKMP",
+      "keywords": [
+        "receiptlenskmp",
+        "ai",
+        "kmp",
+        "ON-DEVICE ML · KOTLIN MULTIPLATFORM"
+      ],
+      "text": "Android ML Kit text recognition, with shared Kotlin models and editable receipt-field suggestions. Android OCR · iOS shared core. Repository vector preview with fictional data. The iOS OCR adapter and UI are not implemented. Reviewed fields are held for the app session.",
+      "url": "portfolio.html#projects"
+    }
+  ]
+}
