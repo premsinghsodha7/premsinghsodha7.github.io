@@ -10,16 +10,14 @@ export function chatEndpoint(config, pageOrigin) {
   return null;
 }
 export function remoteFacts(payload, records) {
-  if (!['ai','facts'].includes(payload?.mode) || !Array.isArray(payload.ids) || payload.ids.length > 2) return null;
-  if (payload.mode === 'ai' && !payload.ids.length) return null;
-  const found = payload.ids.map(id=>records.find(record=>record.id===id));
-  if (found.some(record=>!record)) return null;
-  return {mode:payload.mode,records:[...new Set(found)]};
+  if (!['ai','facts'].includes(payload?.mode)) return null;
+  const reply = validateReply(payload,records);
+  return reply ? {...reply,mode:payload.mode,records:reply.ids.map(id=>records.find(record=>record.id===id))} : null;
 }
-export async function askHosted(endpoint, question, signal, fetcher=fetch) {
+export async function askHosted(endpoint, question, signal, fetcher=fetch, context=[]) {
   const response = await fetcher(endpoint,{
     method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.trim().slice(0,600)}),signal,
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.trim().slice(0,600),context:contextFor(context)}),signal,
     referrerPolicy:'no-referrer'
   });
   if (!response.ok) throw Error('AI endpoint unavailable');
@@ -35,3 +33,5 @@ export async function askHosted(endpoint, question, signal, fetcher=fetch) {
   chunks.forEach(chunk=>{bytes.set(chunk,offset);offset+=chunk.byteLength;});
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
+import { validateReply, contextFor } from './conversation-core.js?v=conversation-20261218';
+

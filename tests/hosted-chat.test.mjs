@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { createHandler, modelIds } from '../backend/worker.js';
+import { createHandler, modelReply } from '../backend/worker.js';
 import { chatEndpoint, remoteFacts, askHosted } from '../hosted-chat.js';
 
 const origin='https://premsinghsodha7.github.io';
@@ -15,7 +15,7 @@ function database(migrate=true) {
 }
 function setup(migrate=true) {
  const CHAT_LIMITS=database(migrate);let calls=[];
- return {env:{CHAT_LIMITS,AI:{async run(model,params){calls.push({model,params});return {choices:[{message:{content:'{"ids":["mobile"]}'}}]};}}},calls};
+ return {env:{CHAT_LIMITS,AI:{async run(model,params){calls.push({model,params});return {choices:[{message:{content:'{"kind":"answer","picks":[{"id":"mobile","sentences":[0]}]}'}}]};}}},calls};
 }
 function request(question='Android projects',ip='192.0.2.1',overrides={}) {return new Request('https://test.workers.dev/v1/chat',{method:'POST',headers:{origin,'content-type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify({question}),...overrides});}
 const body=async (r,env)=> (await handler(r,env)).json();
@@ -36,16 +36,16 @@ test('bounded request schema rejects extra keys, control characters and oversize
  for(const value of [{question:'Android',model:'override'},{question:'x'},{question:'x'.repeat(601)},{question:'bad\u0000question'},['Android']]) {
   assert.equal((await handler(request('x','192.0.2.1',{body:JSON.stringify(value)}),env)).status,400);
  }
- const stream=new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(' '.repeat(4100)));c.close();}});
+ const stream=new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(' '.repeat(8193)));c.close();}});
  assert.equal((await handler(request('x','192.0.2.1',{body:stream,duplex:'half'}),env)).status,400);
  assert.equal(calls.length,0);
 });
 test('AI binding receives only bounded question and server facts; response contains validated IDs only',async()=>{
  const {env,calls}=setup();const r=await handler(request(),env);const payload=await r.json();
- assert.deepEqual(payload,{mode:'ai',ids:['mobile']});assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('access-control-allow-origin'),origin);
- assert.equal(calls[0].model,'@cf/zai-org/glm-4.7-flash');assert.equal(calls[0].params.max_completion_tokens,64);
+ assert.deepEqual(payload,{mode:'ai',kind:'answer',ids:['mobile'],picks:[{id:'mobile',sentences:[0]}]});assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('access-control-allow-origin'),origin);
+ assert.equal(calls[0].model,'@cf/zai-org/glm-4.7-flash');assert.equal(calls[0].params.max_completion_tokens,192);
  assert.equal(calls[0].params.chat_template_kwargs.enable_thinking,false);assert.equal(calls[0].params.store,false);
- assert.deepEqual(JSON.parse(calls[0].params.messages[1].content),{question:'Android projects'});
+ assert.deepEqual(JSON.parse(calls[0].params.messages[1].content),{context:[],question:'Android projects'});
  const stored=JSON.stringify(env.CHAT_LIMITS.db.prepare('SELECT * FROM chat_limits').all());assert.doesNotMatch(stored,/Android|192\.0\.2\.1/);
 });
 test('atomic SQLite reservations cap parallel requests before AI invocation',async()=>{
@@ -58,7 +58,7 @@ test('atomic SQLite reservations cap parallel requests before AI invocation',asy
 });
 test('daily network cap survives minute-window expiry and expired counters reset',async()=>{
  const {env,calls}=setup();await body(request(),env);
- env.CHAT_LIMITS.db.exec("UPDATE chat_limits SET count=20 WHERE key LIKE 'network:%'; UPDATE chat_limits SET expires_at=0 WHERE key LIKE 'minute:%';");
+ env.CHAT_LIMITS.db.exec("UPDATE chat_limits SET count=40 WHERE key LIKE 'network:%'; UPDATE chat_limits SET expires_at=0 WHERE key LIKE 'minute:%';");
  assert.equal((await body(request(),env)).reason,'daily_limit');assert.equal(calls.length,1);
  env.CHAT_LIMITS.db.exec('UPDATE chat_limits SET expires_at=0');await body(request(),env);assert.equal(calls.length,2);
 });
@@ -66,14 +66,14 @@ test('database failure fails closed, invalid model data and provider errors pres
  const {env,calls}=setup(false);assert.equal((await body(request(),env)).reason,'temporarily_unavailable');assert.equal(calls.length,0);
  const healthy=setup();
  for(const result of [{response:'not JSON'},{response:'{"ids":["invented"]}'},{response:'{"ids":["mobile","ai","mobile"]}'}]){
-  healthy.env.AI.run=async()=>result;assert.deepEqual(await body(request(),healthy.env),{mode:'facts',ids:['mobile'],reason:'invalid_model_response'});
+  healthy.env.AI.run=async()=>result;assert.deepEqual(await body(request(),healthy.env),{mode:'facts',kind:'answer',ids:['mobile'],picks:[{id:'mobile',sentences:[0]}],reason:'invalid_model_response'});
  }
  healthy.env.AI.run=async()=>{throw Error('upstream');};assert.equal((await body(request(),healthy.env)).reason,'temporarily_unavailable');
 });
 test('semantic index permits source selection without literal keyword matches and handles unrelated questions',async()=>{
- const {env}=setup();env.AI.run=async(_,params)=>{assert.match(params.messages[0].content,/Published Python/);return {response:'{"ids":[]}'};};
- assert.deepEqual(await body(request('weather in Paris'),env),{mode:'facts',ids:[],reason:'outside_portfolio'});
- assert.deepEqual(modelIds({response:'{"ids":["mobile","mobile"]}'},records),['mobile']);
+ const {env}=setup();env.AI.run=async(_,params)=>{assert.match(params.messages[0].content,/Published Python/);return {response:'{"kind":"outside","picks":[]}'};};
+ assert.deepEqual(await body(request('weather in Paris'),env),{mode:'ai',kind:'outside',picks:[],ids:[]});
+ assert.equal(modelReply({response:'{"kind":"answer","picks":[{"id":"mobile","sentences":[99]}]}'},records),null);
 });
 test('health checks actual database migration, not just binding presence',async()=>{
  const r=new Request('https://test.workers.dev/health');assert.equal((await handler(r,setup(false).env)).status,503);assert.equal((await handler(r,setup().env)).status,200);
@@ -82,12 +82,12 @@ test('client endpoint and source validation reject credentials, lookalikes and i
  const valid='https://prem-insights.account.workers.dev/v1/chat';assert.equal(chatEndpoint({endpoint:valid},origin),valid);
  for(const endpoint of ['http://prem.a.workers.dev/v1/chat','https://u:p@prem.a.workers.dev/v1/chat',valid+'?key=oops',valid+'#x','https://prem.a.workers.dev:8443/v1/chat','https://a.workers.dev.evil/v1/chat'])assert.equal(chatEndpoint({endpoint},origin),null);
  assert.equal(remoteFacts({mode:'ai',ids:['invented']},records),null);assert.equal(remoteFacts({mode:'ai',ids:[]},records),null);
- assert.deepEqual(remoteFacts({mode:'facts',ids:[]},records),{mode:'facts',records:[]});
+ assert.deepEqual(remoteFacts({mode:'ai',kind:'unknown',picks:[]},records),{mode:'ai',kind:'unknown',picks:[],ids:[],records:[]});
 });
 test('client omits credentials, rejects large responses and propagates cancellation',async()=>{
  const c=new AbortController();let options;
  const result=await askHosted('https://prem.a.workers.dev/v1/chat',' Android ',c.signal,async(_,opts)=>{options=opts;return Response.json({mode:'ai',ids:['mobile']});});
- assert.equal(result.mode,'ai');assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.redirect,'error');assert.deepEqual(JSON.parse(options.body),{question:'Android'});assert.equal(options.signal,c.signal);
+ assert.equal(result.mode,'ai');assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.redirect,'error');assert.deepEqual(JSON.parse(options.body),{question:'Android',context:[]});assert.equal(options.signal,c.signal);
  await assert.rejects(askHosted('https://prem.a.workers.dev/v1/chat','hi',c.signal,async()=>new Response('x'.repeat(4097))),/Unexpected/);
  c.abort();await assert.rejects(askHosted('https://prem.a.workers.dev/v1/chat','hi',c.signal,async(_,opts)=>{opts.signal.throwIfAborted();}),{name:'AbortError'});
 });
@@ -103,5 +103,5 @@ test('a slow provider returns bounded fallback without holding the request open'
  const {env}=setup();let start;const started=new Promise(resolve=>{start=resolve;});
  env.AI.run=()=>{start();return new Promise(()=>{});};
  const pending=body(request(),env);await started;t.mock.timers.tick(12000);
- assert.deepEqual(await pending,{mode:'facts',ids:['mobile'],reason:'model_timeout'});
+ assert.deepEqual(await pending,{mode:'facts',kind:'answer',ids:['mobile'],picks:[{id:'mobile',sentences:[0]}],reason:'model_timeout'});
 });
