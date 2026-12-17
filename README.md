@@ -21,3 +21,7 @@ Changes go through a pull request to the protected main branch. No bypass permis
 ## Validation
 
 Both pages checked at desktop and mobile viewport widths. Project filters, menu open/close, local links, fragment targets, image paths, image loading and JavaScript syntax checked. These checks do not constitute device testing of the showcased mobile apps.
+
+## Cinematic introduction
+
+The social hub and portfolio use original procedural 3D scenes inspired by the mood and scroll-driven visual storytelling in https://www.youtube.com/watch?v=ghBdhOGh-sQ. No video imagery, copy, or product models are reused. The scene is generated with Three.js 0.180.0, self-hosted in vendor/ with its MIT license. It uses native page scrolling, pointer-responsive rotation, a motion pause control, reduced-motion support, visibility-aware rendering and a CSS fallback when WebGL is unavailable. No personal photo is included.
