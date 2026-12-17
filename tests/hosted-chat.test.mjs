@@ -97,3 +97,11 @@ test('missing AI or trusted edge IP falls back without consuming inference',asyn
  assert.equal((await body(noIp,env)).reason,'temporarily_unavailable');
  assert.equal((await body(request(),{CHAT_LIMITS:env.CHAT_LIMITS})).reason,'temporarily_unavailable');assert.equal(calls.length,0);
 });
+
+test('a slow provider returns bounded fallback without holding the request open',async(t)=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const {env}=setup();let start;const started=new Promise(resolve=>{start=resolve;});
+ env.AI.run=()=>{start();return new Promise(()=>{});};
+ const pending=body(request(),env);await started;t.mock.timers.tick(12000);
+ assert.deepEqual(await pending,{mode:'facts',ids:['mobile'],reason:'model_timeout'});
+});

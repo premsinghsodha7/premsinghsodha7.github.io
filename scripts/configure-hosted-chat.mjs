@@ -19,5 +19,5 @@ for(const page of ['index.html','portfolio.html']) {
  updates.push([path,next]);
 }
 for(const [path,html] of updates)await writeFile(path,html);
-await writeFile(resolve(root,'data/chat.json'),JSON.stringify({endpoint,provider:'Cloudflare Workers AI',timeoutMs:8000},null,2)+'\n');
+await writeFile(resolve(root,'data/chat.json'),JSON.stringify({endpoint,provider:'Cloudflare Workers AI',timeoutMs:15000},null,2)+'\n');
 console.log('Configured exact public AI endpoint and CSP. Verify /health and a real model response before publishing.');

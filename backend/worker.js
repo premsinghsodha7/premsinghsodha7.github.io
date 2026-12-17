@@ -104,10 +104,10 @@ export function createHandler(records = knowledge.records) {
         chat_template_kwargs:{enable_thinking:false},
         response_format:{type:'json_schema',json_schema:{name:'portfolio_facts',strict:true,schema}}
       });
-      const result = await Promise.race([inference,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),6500);})]);
+      const result = await Promise.race([inference,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('model_timeout')),12000);})]);
       const ids = modelIds(result,candidates);
       return ids === null ? fallback('invalid_model_response') : response({mode:ids.length?'ai':'facts',ids,...(!ids.length?{reason:'outside_portfolio'}:{})},200,true);
-    } catch { return fallback('temporarily_unavailable'); }
+    } catch (error) { return fallback(error?.message === 'model_timeout' ? 'model_timeout' : 'temporarily_unavailable'); }
     finally { clearTimeout(timer); }
   };
 }

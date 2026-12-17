@@ -1,6 +1,8 @@
 # Lightweight hosted portfolio insights
 
-Prepared backend; **inference source is not deployed or activated yet**. The owner is signed in, Workers Free was verified, D1 `prem-portfolio-chat-limits` was created and migrated, and a Worker shell with `CHAT_LIMITS` and `AI` bindings is provisioned. Cloudflare Quick Edit failed to load its source workspace; the reviewed source awaits CLI deployment authorization. `data/chat.json` has `endpoint: null`, so the website currently shows instant published facts only. Never label those facts as a model response. The frontend never downloads a model or asks visitors for credentials. Any CLI access grant or additional required terms must be approved by the owner.
+The backend is deployed at `https://prem-portfolio-insights.premsinghsodha7.workers.dev`. The owner’s Workers Free plan was verified, D1 `prem-portfolio-chat-limits` was created and migrated, and `CHAT_LIMITS` and `AI` bindings were connected. Genuine hosted inference returned validated source IDs on 18 December 2026. The frontend activation in this release adds the exact endpoint and CSP origin to both public pages. Visitors need no account, credentials, model download or WebGPU.
+
+The browser displays local sourced facts immediately while hosted AI refines source selection. A cold model can be slower; the server has a 12-second deadline and the browser a 15-second request timeout. The assistant selects published facts; it is not an unrestricted general-purpose chatbot. Any new CLI access grant or additional terms must be approved by the owner.
 
 ## One-time owner setup
 
@@ -33,7 +35,7 @@ D1 atomic upserts limit inference attempts to **6/minute per network, 20/UTC day
 
 The app stores no question text or transcripts. D1 stores only counters, expiry and daily SHA-256 network identifiers derived from Cloudflare's connecting IP header. These are pseudonymous; expiry is about one day plus cleanup margin, with the minute counter expiring sooner. Expired rows are removed on subsequent requests. No analytics, tools or message-sending are connected. Observability is disabled in the config and code does not log bodies. Cloudflare still processes requests and may retain operational metadata. Standard stateless AI inference is governed by Cloudflare's data policy. Do not claim complete anonymity, absolute security, unlimited free use, or guaranteed instant model latency.
 
-Browser requests time out after eight seconds; the Worker returns fallback after 6.5 seconds. Cancellation stops waiting and stale UI updates, but may not stop inference already started upstream. Counter and output limits still apply. The frontend uses only local canonical text and validated citation URLs.
+Browser requests time out after 15 seconds; the Worker returns fallback after 12 seconds. Cancellation stops waiting and stale UI updates, but may not stop inference already started upstream. Counter and output limits still apply. The frontend uses only local canonical text and validated citation URLs.
 
 ## Verification and rollback
 
