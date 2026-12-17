@@ -19,7 +19,7 @@ self.onmessage = async event => {
   const { kind, id, messages, factIds } = event.data || {};
   try {
     if (kind === 'load') {
-      engine = await CreateMLCEngine(MODEL, { appConfig: config, logLevel: 'ERROR', initProgressCallback: progress => self.postMessage({ kind: 'progress', id, progress: progress.progress }) });
+      engine = await CreateMLCEngine(MODEL, { appConfig: config, logLevel: 'ERROR', initProgressCallback: progress => self.postMessage({ kind: 'progress', id, progress: progress.progress, phase: /Loading model from cache/i.test(progress.text || '') ? 'prepare' : /Fetching param cache/i.test(progress.text || '') ? 'download' : 'start' }) });
       self.postMessage({ kind: 'ready', id });
     } else if (kind === 'generate') {
       if (!engine) throw new Error('Local AI is not ready');
