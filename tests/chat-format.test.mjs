@@ -20,3 +20,9 @@ test('answer formatting preserves paragraphs, lists and emphasis without interpr
  assert.ok(tags.includes('strong'));assert.ok(tags.includes('code'));assert.ok(!tags.includes('a'));assert.ok(!tags.includes('img'));
  assert.deepEqual(answerBlocks('Hello\nworld'),[{type:'paragraph',text:'Hello\nworld'}]);
 });
+
+test('long explanations become readable paragraphs without losing any sentence',()=>{
+ const sentences=Array.from({length:8},(_,i)=>'Sentence '+String.fromCharCode(65+i)+' '+('documented detail '.repeat(10)).trim()+'.');
+ const blocks=answerBlocks(sentences.join(' '));assert.ok(blocks.length>1);assert.ok(blocks.every(block=>block.type==='paragraph'));
+ assert.equal(blocks.map(block=>block.text).join(' '),sentences.join(' '));
+});

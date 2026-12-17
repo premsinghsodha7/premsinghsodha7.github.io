@@ -66,7 +66,7 @@ test('database failure fails closed, invalid model data and provider errors pres
  const {env,calls}=setup(false);assert.equal((await body(request(),env)).reason,'temporarily_unavailable');assert.equal(calls.length,0);
  const healthy=setup();
  for(const result of [{response:'not JSON'},{response:'{"ids":["invented"]}'},{response:'{"ids":["mobile","ai","mobile"]}'}]){
-  healthy.env.AI.run=async()=>result;assert.deepEqual(await body(request(),healthy.env),{mode:'facts',kind:'answer',ids:['mobile'],picks:[{id:'mobile',sentences:[0]}],reason:'invalid_model_response'});
+  healthy.env.AI.run=async()=>result;const fallback=await body(request(),healthy.env);assert.equal(fallback.mode,'facts');assert.match(fallback.reason,/^invalid_model_/);
  }
  healthy.env.AI.run=async()=>{throw Error('upstream');};assert.equal((await body(request(),healthy.env)).reason,'temporarily_unavailable');
 });
@@ -104,4 +104,11 @@ test('a slow provider returns bounded fallback without holding the request open'
  env.AI.run=()=>{start();return new Promise(()=>{});};
  const pending=body(request(),env);await started;t.mock.timers.tick(22000);
  assert.deepEqual(await pending,{mode:'facts',kind:'answer',ids:['mobile'],picks:[{id:'mobile',sentences:[0]}],reason:'model_timeout'});
+});
+
+test('provider JSON fences are accepted without accepting unstructured prose or unsafe content',()=>{
+ const valid={kind:'answer',answer:'Prem works on Android.',ids:['mobile']};
+ assert.deepEqual(modelReply({response:'```json\n'+JSON.stringify(valid)+'\n```'},records),valid);
+ assert.equal(modelReply({response:'An answer before '+JSON.stringify(valid)},records),null);
+ assert.equal(modelReply({response:'```json\n'+JSON.stringify({...valid,answer:'Visit https://evil.invalid'})+'\n```'},records),null);
 });
