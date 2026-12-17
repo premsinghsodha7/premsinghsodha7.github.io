@@ -1,27 +1,31 @@
-# Prem Singh — mobile profile and portfolio
+# Prem Singh — immersive profile and portfolio
 
-Public websites: https://premsinghsodha7.github.io/ and https://premsinghsodha7.github.io/portfolio.html
+Live websites: https://premsinghsodha7.github.io/ and https://premsinghsodha7.github.io/portfolio.html
 
-Static HTML, CSS and JavaScript. No build step or server secrets. Serve the repository root with a static web server for local development. GitHub Pages publishes main from the repository root.
+Static HTML, CSS and JavaScript, hosted by GitHub Pages from the protected main branch. No build step, accounts, tokens, or server secrets are required. For local development, serve this directory with a static HTTP server.
 
-## Content sources
+## Visual system
 
-- Professional experience is based on the supplied Prem Singh resume; no numeric experience claims.
-- Profile identity: custom PS monogram. No personal photo is republished.
-- Organization logos: public GitHub avatars for the upstream repositories linked in the contribution sections. They identify projects, not employers or endorsements.
-- Pull requests: twelve direct upstream links, verified 4 November 2026. Initial states are stored in data/contributions.json. The browser can refresh badges from GitHub's public API with a 15-minute session cache; on failure the verified snapshot remains.
-- Articles: DEV public API for prem_singh_1997, with direct article links.
-- Projects: public premsinghsodha7 repositories and project screenshots. RoamlyKMP uses its repository vector preview. All showcased apps are personal demos, not client deliverables.
-- Manrope font: Google Fonts, SIL Open Font License included in assets/Manrope-OFL.txt.
+Both complete pages share dimensional device frames, pointer-responsive surfaces, layered article illustrations, an upstream-logo orbit, and a three-scene WebGL experience. One visibility-aware Three.js renderer follows the introduction, architecture, and contact anchors. The architecture device can be assembled or separated into interface, circuit-board, and platform layers. The portfolio introduction displays the actual FintechFlowKMP demo screen; the social introduction uses original artwork drawn in code.
 
-## Maintenance
+The global motion control pauses 3D floating, CSS animation, card tilt, and scroll parallax. It persists for the browser session and respects reduced-motion preferences on initial load. Native scrolling, links, filters, disclosures, and readable content work independently of WebGL. CSS illustrations remain if graphics initialization fails. Optional links with `?graphics=off` use the static graphics fallback; `?motion=off` starts paused. These parameters support lightweight viewing and manual QA.
 
-Changes go through a pull request to the protected main branch. No bypass permissions are needed. Contribution status refresh is browser-side and does not require a token. The initial fallback should be re-verified when editing contribution content.
+## Content and image sources
+
+- Professional experience is preserved from the supplied resume. No numeric experience claims or invented achievements are included.
+- Identity uses an original monogram. No personal photograph is republished.
+- Project descriptions and notes identify personal portfolio demos, sample data, repository vector artwork, and iOS frameworks separately from complete host apps.
+- Project images are the existing app screenshots and Roamly repository vector preview in assets/. Dimensional frames and article illustrations are original CSS and procedural geometry.
+- Organization images are existing public GitHub avatars for the linked upstream projects. They identify contributions, not employment, clients, or endorsements.
+- The contribution fallback was verified on 17 December 2026. Browser-side status refresh checks authorship, uses a 15-minute session cache, and preserves the fallback when GitHub's public API is unavailable. Activity links lead directly to GitHub's current graph and pull requests.
+- Articles link to the supplied DEV profile and existing public articles. Hashnode and LinkedIn links use the supplied profiles.
+
+## Dependencies and maintenance
+
+Three.js 0.180.0 is self-hosted in vendor/ with its MIT license. Manrope is self-hosted with its SIL Open Font License in assets/Manrope-OFL.txt. No animation, image, copy, or product model is taken from the supplied YouTube reference.
+
+Changes go through pull requests to main. Keep branch protection active. Change the asset version in both HTML pages when publishing new styles or scripts. Project content is also documented in data/projects.json; keep that snapshot aligned with the rendered project cards.
 
 ## Validation
 
-Both pages checked at desktop and mobile viewport widths. Project filters, menu open/close, local links, fragment targets, image paths, image loading and JavaScript syntax checked. These checks do not constitute device testing of the showcased mobile apps.
-
-## Cinematic introduction
-
-The social hub and portfolio use original procedural 3D scenes inspired by the mood and scroll-driven visual storytelling in https://www.youtube.com/watch?v=ghBdhOGh-sQ. No video imagery, copy, or product models are reused. The scene is generated with Three.js 0.180.0, self-hosted in vendor/ with its MIT license. It uses native page scrolling, pointer-responsive rotation, a motion pause control, reduced-motion support, visibility-aware rendering and a CSS fallback when WebGL is unavailable. No personal photo is included.
+Check both URLs at desktop and mobile widths, project filters and notes, all upstream links, menu and keyboard navigation, global pause/play, assembled/exploded views, static graphics mode, and local references. Showcase image checks are website checks, not device testing of the mobile applications.
