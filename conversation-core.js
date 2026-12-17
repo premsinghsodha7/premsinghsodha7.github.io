@@ -4,8 +4,24 @@ export const replyKinds = ['answer','clarify','unknown','outside','hello','thank
 export const sentenceParts = record => String(record.text).split(/(?<=[.!?])\s+/u).filter(Boolean);
 const projects = new Set(['ledgercopilot','promptgauge','contextforge','modeldock','safeprompt','fintechflowkmp','roamlykmp','composekit','habitgardenkmp','pantrypal','a11ylenskmp','receiptlenskmp','agentpilot']);
 
-// The model selects sentence numbers, never prose, links or actions.
+// Natural replies are bounded text. Links and actions always come from canonical site data.
+export function validateNaturalReply(payload, records) {
+  if (!payload || !replyKinds.includes(payload.kind) || typeof payload.answer !== 'string' || !Array.isArray(payload.ids)) return null;
+  const answer=payload.answer.trim();
+  if (!answer || answer.length>6000 || payload.ids.length>2 || new Set(payload.ids).size!==payload.ids.length) return null;
+  if (payload.ids.some(id=>typeof id!=='string' || !records.some(record=>record.id===id))) return null;
+  if (payload.kind==='answer' && !payload.ids.length) return null;
+  // No generated destinations, contact details, raw markup or experience-duration claims.
+  if (/https?:|www\.|mailto:|javascript:|data:|[<>]|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d+[+]?\s*years?\b|[\u0000-\u0008\u000b\u000c\u000e-\u001f]/i.test(answer)) return null;
+  const facts=payload.ids.map(id=>records.find(record=>record.id===id)).map(record=>`${record.text} ${record.details||''}`).join(' ');
+  const numbers=new Set(facts.match(/\d+(?:\.\d+)?/g)||[]);
+  if ((answer.replace(/^\s*\d+[.)]\s+/gm,'').match(/\d+(?:\.\d+)?/g)||[]).some(number=>!numbers.has(number))) return null;
+  return {kind:payload.kind,answer,ids:[...payload.ids]};
+}
+
+// Source-only fallback and compatibility for the previous website version.
 export function validateReply(payload, records) {
+  if (Object.hasOwn(payload || {},'answer')) return validateNaturalReply(payload,records);
   if (!payload || !replyKinds.includes(payload.kind) || !Array.isArray(payload.picks) || payload.picks.length > 2) return null;
   if ((payload.kind === 'answer') !== (payload.picks.length > 0)) return null;
   const picks = []; const seen = new Set(); let count = 0;
@@ -53,6 +69,7 @@ export function localReply(question, context, records) {
 }
 
 export function replyText(reply, records, context=[]) {
+  if (typeof reply.answer==='string') return reply.answer;
   const stock = {
     hello:'Hi! I’m Prem’s AI guide. We can explore his projects, mobile engineering, AI work, or ways to collaborate. What are you curious about?',
     thanks:'You’re welcome! We can go deeper on that project or explore another part of Prem’s work.',
@@ -90,5 +107,5 @@ export function followUps(reply) {
 }
 
 export function contextFor(turns) {
-  return turns.slice(-3).map(turn=>({question:turn.question.slice(0,400),ids:turn.ids.slice(0,2)}));
+  return turns.slice(-3).map(turn=>({question:turn.question.slice(0,400),ids:turn.ids.slice(0,2),...(typeof turn.answer==='string'?{answer:turn.answer.slice(0,1400)}:{})}));
 }

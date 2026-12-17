@@ -1,5 +1,5 @@
 {
-  "verified": "2026-12-17",
+  "verified": "2026-12-18",
   "records": [
     {
       "id": "about",
@@ -13,7 +13,8 @@
         "engineer"
       ],
       "text": "Prem Singh is based in Dubai, UAE, and presents his work as Lead Mobile Engineer and AI/LLM Engineer. His foundation includes Android, Kotlin, Jetpack Compose, mobile architecture, fintech, digital banking, and mentoring.",
-      "url": "index.html#craft"
+      "url": "index.html#craft",
+      "details": "Prem’s public profile connects thoughtful product development, mobile architecture, mentoring, and useful AI applications. He is based in Dubai, UAE. Lead Mobile Engineer and AI/LLM Engineer are his chosen portfolio positioning; do not infer additional employer AI roles, degrees, certifications, or numerical duration of experience."
     },
     {
       "id": "mobile",
@@ -33,7 +34,8 @@
         "architecture"
       ],
       "text": "Android and Kotlin are Prem’s core mobile foundation. His portfolio explores Jetpack Compose, Kotlin Multiplatform shared logic, Compose Multiplatform shared UI, Flutter experimentation, and iOS framework integration. Public KMP iOS frameworks are not complete iOS host apps.",
-      "url": "portfolio.html#mobile"
+      "url": "portfolio.html#mobile",
+      "details": "The mobile portfolio separates native Android, shared Kotlin logic, shared Compose UI, Flutter explorations, and iOS framework integration. Android/Kotlin and Jetpack Compose are the central professional foundation. FintechFlowKMP explores a finance dashboard; RoamlyKMP covers travel planning; HabitGardenKMP explores habits; A11yLensKMP is a sample accessibility review aid; ReceiptLensKMP combines Android ML Kit OCR with a shared Kotlin core. ComposeKit contains reusable finance UI components and PantryPal is a native Android demo. Avoid claiming App Store releases or complete iOS apps where only shared frameworks are documented."
     },
     {
       "id": "ai-lab",
@@ -45,7 +47,9 @@
         "lab"
       ],
       "text": "AIEngineeringLab brings together five Python projects: LedgerCopilot connects local Qwen/Ollama, policy retrieval and read-only synthetic tools; PromptGauge compares prompt regressions; ContextForge evaluates BM25 retrieval; ModelDock probes compatible model endpoints; SafePrompt redacts common identifier patterns. Explore each project’s source and scope in the portfolio.",
-      "url": "portfolio.html#ai-projects"
+      "url": "portfolio.html#ai-projects",
+      "details": "The Applied AI Engineering Lab contains five complementary Python tools. PromptGauge compares prompt changes using golden examples and regressions. ContextForge evaluates the retrieval stage with local Markdown, lexical BM25, Recall@k and Mean Reciprocal Rank. ModelDock checks endpoint inventory and one inference request. SafePrompt performs a local identifier-pattern redaction preflight. LedgerCopilot brings local Qwen/Ollama inference, retrieval, read-only synthetic tools and evaluation into a fintech support-agent capstone. Offline/demo paths use the Python standard library. Model weights are separate downloads. LedgerCopilot is synthetic and has no real banking integration. These tools show different parts of an LLM workflow; they are not a claim of a single deployed production pipeline.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab"
     },
     {
       "id": "ai",
@@ -84,7 +88,8 @@
         "mentor"
       ],
       "text": "The portfolio presents Prem as a Lead Mobile Engineer, with mobile delivery at Synechron LLC and Truck It In, and earlier Android product development at Microsysx, Visflick, and Afnato. Independent AI/LLM and multiplatform projects, self-directed learning, and upstream contributions are described separately from employer work.",
-      "url": "portfolio.html#experience"
+      "url": "portfolio.html#experience",
+      "details": "Synechron LLC: Lead Mobile Engineer, mobile architecture and delivery across retail and corporate digital banking, payments, account services, wealth, and insurance journeys. Truck It In: Lead Mobile Engineer, logistics products covering load matching, shipment visibility, GPS/geofencing, partner and driver workflows. Earlier Android product work at Microsysx, Visflick and Afnato covers service booking, real-estate discovery, notifications, API integration and native apps. Mentoring is a stated professional focus. Independent AI projects and self-directed learning must not be attributed to these employers."
     },
     {
       "id": "opensource",
@@ -166,7 +171,9 @@
         "Read-only tools"
       ],
       "text": "A Python workspace connecting local Qwen through Ollama with policy retrieval, allowlisted read-only tools, and a redacted execution trace. Synthetic data only; no real banking integration. The screenshot shows the offline deterministic demo. The repository also includes a separate Ollama model path, a bounded tool loop, and heuristic regression cases.",
-      "url": "portfolio.html#lab-ledgercopilot"
+      "url": "portfolio.html#lab-ledgercopilot",
+      "details": "The repository describes a local browser workspace served by Python, with an agent coordinator calling Ollama chat for a local Qwen model. The coordinator combines BM25 ranking over bundled Markdown policy passages with two server-side allowlisted read-only tools over synthetic data. Tool proposals are bounded to four rounds. Input redaction covers simple email and phone patterns; source IDs are filtered to known policy sources. A redacted ephemeral trace exposes step types, redaction counts and source IDs without persisting prompts or outputs. The offline deterministic demo lets visitors inspect the UI without running a model. A small four-case heuristic regression set covers pending versus settled transactions, duplicate-charge wording, secret sharing and false account-action claims. It has no payment, card-freeze or account-update tools, real customer records, identity verification, bank integrations, semantic embeddings, or production safety guarantees. Local model weights are downloaded separately through Ollama. These are repository-described features, not a new independent test.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/LedgerCopilot"
     },
     {
       "id": "promptgauge",
@@ -179,7 +186,9 @@
         "Compatible API adapter"
       ],
       "text": "Compare baseline and candidate prompts on the same golden set. Inspect outputs, lexical checks, JSON validity, and newly failing cases. The screenshot uses the built-in simulator and sample dataset, not a model benchmark. Deterministic checks do not establish factual correctness or overall model quality.",
-      "url": "portfolio.html#lab-promptgauge"
+      "url": "portfolio.html#lab-promptgauge",
+      "details": "A Python HTTP API serves a responsive browser workbench. Its evaluator runs baseline and candidate prompts against identical golden examples, then uses exact-match, required-phrase and JSON-validity checks to highlight newly failing cases. The UI shows aggregate pass rate, observed average latency and individual outputs/failures. An editable sample customer-support dataset is bundled. The offline simulator needs no account, key, network or third-party package; it is predictable scaffolding, not a language model. An optional OpenAI-compatible chat-completions adapter can use a key held in the server process environment, never the browser. It binds to loopback by default and does not persist evaluation history. Checks are lexical/syntactic regression signals, not proof of factual correctness, safety, fairness or general model quality. It does not store named prompt versions, use embedding similarity, estimate token cost or offer team access.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/PromptGauge"
     },
     {
       "id": "contextforge",
@@ -192,7 +201,9 @@
         "Local Markdown"
       ],
       "text": "A local Markdown retrieval lab using BM25 ranking, source identifiers, and labeled queries for Recall@k and MRR. Retrieval evaluation only. It does not call a language model, embed documents, or validate generated answers.",
-      "url": "portfolio.html#lab-contextforge"
+      "url": "portfolio.html#lab-contextforge",
+      "details": "A Python standard-library command-line lab chunks local Markdown by paragraph and assigns deterministic source identifiers. It ranks chunks with lexical BM25 and configurable top-k. Labeled relevant-document sets support Recall@k and Mean Reciprocal Rank; output exposes ranked text and scores for manual relevance review. Users can choose a corpus or dataset and inspect an individual query. No model, network, credentials, vector database or embeddings are needed. This evaluates retrieval only and does not generate or validate answers. The fictional sample corpus contains no customer data. Hybrid/semantic retrieval and broader representative evaluation would be separate future work.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/ContextForge"
     },
     {
       "id": "modeldock",
@@ -205,7 +216,9 @@
         "Latency inspection"
       ],
       "text": "A CLI probe for OpenAI-compatible servers: inspect model inventory, make a controlled request, and report observed latency and reported token use. Readiness means a single request succeeded. It is not a quality benchmark or a capacity guarantee; token use appears only when the provider reports it.",
-      "url": "portfolio.html#lab-modeldock"
+      "url": "portfolio.html#lab-modeldock",
+      "details": "A Python standard-library CLI accepts a trusted OpenAI-compatible base URL and model. It inspects inventory, issues a controlled chat-completion request, and reports HTTP status, response text, observed request latency and provider-reported token usage when present. A hosted provider key is read from the process environment, sent to the chosen endpoint and not printed. An inventory match is only a hint because providers can hide or alias IDs. Ready means one chat request succeeded. One observed latency does not measure throughput, service-level capacity, quality, safety or production readiness.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/ModelDock"
     },
     {
       "id": "safeprompt",
@@ -218,7 +231,9 @@
         "JSON output"
       ],
       "text": "A local scanner that redacts common email and phone patterns plus Luhn-valid payment-card patterns from prompt text. An educational pattern scanner. It can miss identifying information and is not comprehensive anonymization or a DLP product.",
-      "url": "portfolio.html#lab-safeprompt"
+      "url": "portfolio.html#lab-safeprompt",
+      "details": "A dependency-free Python local CLI accepts text or standard input and can emit JSON with sanitized output and match counts. It detects common email addresses, phone-like identifiers and Luhn-valid payment-card patterns. It saves neither original text nor a reversible mapping and makes no network call. This educational format scanner can miss names, addresses, account numbers, contextually identifying or obfuscated data, and can flag innocent digit sequences. Luhn is a checksum, not a payment-network lookup. Human review is needed; no match does not establish that text is safe to share.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AIEngineeringLab/tree/main/SafePrompt"
     },
     {
       "id": "fintechflowkmp",
@@ -334,7 +349,9 @@
         "approvals"
       ],
       "text": "AgentPilot is an experimental local workbench connecting Ollama vision models with a separate browser session, explicit action approvals, revision guidance, and an activity export. Local vision inference and action approvals require an installed model and a user-controlled runtime. The allowlist is not a network sandbox; model output requires review.",
-      "url": "portfolio.html#lab-agentpilot"
+      "url": "portfolio.html#lab-agentpilot",
+      "details": "The experimental Python workbench connects an installed Ollama vision model to a dedicated temporary Chromium session. Its loop captures a screen, asks the model for a proposed action, validates it, requires human approval, executes it and returns the next screen with recent outcomes. The workbench supports installed-model selection, optional visible-control hints, target highlights/overrides, revision guidance, bounded proposals, completion review and a metadata-only activity export. Text chat is separate and cannot see the page or use tools. Browser navigation uses exact HTTPS hostname allowlists including redirects and frames; new tabs are closed, downloads and service workers are blocked, and actions/keys are allowlisted. A lost connection or model failure pauses for review/retry; it does not replay actions. Browser sessions remain open for inspection until explicitly closed. Optional macOS desktop mode needs a startup flag, explicit session consent and system permissions. Local model weights and runtime are required. The allowlist is not a network sandbox, model output can be wrong, and human approvals do not establish correctness. The local companion binds to loopback with a private session token. This is independent experimental work, not an autonomous production service.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AgentPilot"
     }
   ]
 }

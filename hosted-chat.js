@@ -21,17 +21,17 @@ export async function askHosted(endpoint, question, signal, fetcher=fetch, conte
     referrerPolicy:'no-referrer'
   });
   if (!response.ok) throw Error('AI endpoint unavailable');
-  if (Number(response.headers.get('content-length')) > 4096) throw Error('Unexpected AI response');
+  if (Number(response.headers.get('content-length')) > 32768) throw Error('Unexpected AI response');
   const reader = response.body.getReader(); const chunks = []; let size = 0;
   while (true) {
     const {value,done} = await reader.read(); if (done) break;
     size += value.byteLength;
-    if (size > 4096) { await reader.cancel(); throw Error('Unexpected AI response'); }
+    if (size > 32768) { await reader.cancel(); throw Error('Unexpected AI response'); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(size); let offset = 0;
   chunks.forEach(chunk=>{bytes.set(chunk,offset);offset+=chunk.byteLength;});
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-import { validateReply, contextFor } from './conversation-core.js?v=conversation-20261218';
+import { validateReply, contextFor } from './conversation-core.js?v=natural-20261218';
 

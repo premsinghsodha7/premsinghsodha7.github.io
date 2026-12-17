@@ -1,6 +1,7 @@
+import { renderAnswer } from './chat-format.js?v=natural-20261218';
 import { safeSource, whatsappLink, emailPayload } from './assistant-core.js';
-import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=conversation-20261218';
-import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=conversation-20261218';
+import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=natural-20261218';
+import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=natural-20261218';
 
 const chat = document.querySelector('#insights-dialog');
 const contact = document.querySelector('#project-dialog');
@@ -33,7 +34,7 @@ function scrollLog() { if (log.lastElementChild) log.scrollTop = log.scrollHeigh
 function message(role, text) {
   const row = element('article', `insights-message ${role}`);
   row.append(element('span', 'insights-speaker', role === 'user' ? 'You' : 'Prem’s AI guide'));
-  const body = element('p', 'insights-message-text', text); row.append(body); log.append(row);
+  const body = element('div', 'insights-message-text', text); row.append(body); log.append(row);
   while(log.children.length > 41)log.firstElementChild.remove();
   scrollLog(); return { row, body };
 }
@@ -41,7 +42,7 @@ function sources(row, records) {
   row.querySelector('.insights-sources')?.remove();
   const list = element('div', 'insights-sources');
   for (const record of records) {
-    const href = safeSource(record.url, location.origin); if (!href) continue;
+    const href = safeSource(record.sourceUrl || record.url, location.origin); if (!href) continue;
     const anchor = element('a', '', record.title); anchor.href = href; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; list.append(anchor);
   }
   if (list.childElementCount) row.append(list);
@@ -71,7 +72,7 @@ window.visualViewport?.addEventListener('resize',fitChatViewport);
 window.visualViewport?.addEventListener('scroll',fitChatViewport);
 addEventListener('resize',fitChatViewport);
 
-const readData = path => fetch(`${path}?v=conversation-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
+const readData = path => fetch(`${path}?v=natural-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
 const factsReady=readData('data/assistant-knowledge.json').then(data=>{
   if(Array.isArray(data.records))knowledge=data.records;
   if(!busy)status(knowledge.length?'Let’s explore Prem’s work':'The guide is taking a moment to connect');
@@ -132,36 +133,38 @@ for (const dialog of [chat, contact]) dialog.addEventListener('close', () => {
 
 function paintReply(target,reply,context,mode='facts') {
   target.row.classList.remove('reply-pending');target.row.dataset.mode=mode;
-  target.body.textContent=replyText(reply,knowledge,context);
+  renderAnswer(target.body,replyText(reply,knowledge,context));
+  target.row.classList.add('reply-arrived');
   target.row.querySelector('.reply-typing')?.remove();
   sources(target.row,reply.ids.map(id=>knowledge.find(record=>record.id===id)).filter(Boolean));
   suggest(reply);scrollLog();
+  log.scrollTop=Math.max(0,target.row.offsetTop-log.offsetTop-10);
 }
 function remember(question,reply) {
   if(['hello','thanks'].includes(reply.kind))return;
-  conversation=contextFor([...conversation,{question,ids:reply.ids}]);
+  conversation=contextFor([...conversation,{question,answer:replyText(reply,knowledge),ids:reply.ids}]);
 }
 async function answer(question) {
   const text=String(question || '').trim().slice(0,600);if(busy || text.length<2)return;
   setBusy(true);const requestJob=++job;const context=contextFor(conversation);
   query.value='';sizeComposer();message('user',text);
-  const target=message('assistant','Let me find the right detail for you.');activeReply=target;
+  const target=message('assistant','Connecting the dots in Prem’s work…');activeReply=target;
   target.row.classList.add('reply-pending');
   const dots=element('span','reply-typing');dots.setAttribute('aria-hidden','true');
   for(let i=0;i<3;i++)dots.append(element('i',''));target.row.append(dots);scrollLog();status('Thinking about that…');
   await factsReady;if(requestJob!==job)return;
   const fallback=localReply(text,context,knowledge);
-  activePreviewTimer=setTimeout(()=>{if(requestJob===job){paintReply(target,fallback,context);status('Looking a little closer…');}},2500);
+  activePreviewTimer=setTimeout(()=>{if(requestJob===job){target.body.textContent='Working through the details…';status('Working through the project details…');}},5000);
   await hostReady;if(requestJob!==job)return;
   if(!endpoint || ['hello','thanks'].includes(fallback.kind)) {
     clearTimeout(activePreviewTimer);paintReply(target,fallback,context);remember(text,fallback);activeReply=undefined;setBusy(false);status('Where shall we go next?');return;
   }
   const controller=new AbortController();activeController=controller;
-  const timeout=setTimeout(()=>controller.abort(),Math.min(20000,Math.max(3000,Number(hostedConfig.timeoutMs)||15000)));
+  const timeout=setTimeout(()=>controller.abort(),Math.min(30000,Math.max(3000,Number(hostedConfig.timeoutMs)||28000)));
   try {
     const payload=await askHosted(endpoint,text,controller.signal,fetch,context);
     if(requestJob!==job)return;
-    const reply=remoteFacts(payload,knowledge);if(!reply)throw Error('Invalid portfolio selection');
+    const reply=remoteFacts(payload,knowledge);if(!reply)throw Error('Invalid portfolio answer');
     clearTimeout(activePreviewTimer);paintReply(target,reply,context,reply.mode);remember(text,reply);
     status(reply.mode==='ai'?'Ask a follow-up — I’m with you':/limit/.test(payload.reason || '')?'AI limit reached · your portfolio guide still works':'Here’s what’s published');
   } catch {
@@ -228,5 +231,7 @@ contactForm.addEventListener('submit', async event => {
   } catch (error) { contactFeedback(error.name === 'TimeoutError' ? 'The relay is taking too long to confirm. Please wait before retrying to avoid duplicate messages. Your draft is still here.' : error.message || 'The message could not be sent. Your draft is still here.', 'error'); }
   finally { sendingEmail = false; lock(false); }
 });
+function motionVisibility(){document.body.classList.toggle('chat-page-hidden',document.hidden);}
+document.addEventListener('visibilitychange',motionVisibility);motionVisibility();
 addEventListener('pagehide',interrupt);
 addEventListener('pageshow',event=>{if(event.persisted)status('Welcome back. Pick up where we left off.');});
