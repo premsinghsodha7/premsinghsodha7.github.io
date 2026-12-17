@@ -146,11 +146,11 @@ chat.querySelector('.insights-reset').addEventListener('click', () => {
   interrupt(); log.replaceChildren(); greeting();
 });
 function makeWorker() {
-  worker = new Worker(new URL('./local-ai-worker.js', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./local-ai-worker.js?v=motion-20261218b', import.meta.url), { type: 'module' });
   worker.onmessage = event => {
     const value = event.data;
     if (value.id !== job) return;
-    if (value.kind === 'progress') { progress.value = Math.max(0, Math.min(1, value.progress || 0)); status(`Loading local AI · ${Math.round(progress.value * 100)}%`); }
+    if (value.kind === 'progress') { progress.value = Math.max(0, Math.min(1, value.progress || 0)); const phase = value.phase === 'download' ? 'Downloading model files' : value.phase === 'prepare' ? 'Preparing model on this device' : 'Starting local AI'; status(`${phase} · ${Math.round(progress.value * 100)}%`); }
     else if (value.kind === 'ready') { aiState = 'ready'; progress.hidden = true; aiButton.textContent = 'Turn off local AI'; setBusy(false); status('Local AI ready · runs on your device'); }
     else if (value.kind === 'token' && activeReply) { modelOutput += value.text; }
     else if (value.kind === 'done') {
