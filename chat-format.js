@@ -5,7 +5,16 @@ export function answerBlocks(text) {
     const lines=part.trim().split('\n');
     if(lines.every(line=>/^\s*(?:[-*•]|\d+[.)])\s+/.test(line))) {
       blocks.push({type:'list',items:lines.map(line=>line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,''))});
-    } else blocks.push({type:'paragraph',text:part.trim().replace(/^#{1,4}\s+/gm,'')});
+    } else {
+      // Keep long model paragraphs readable on a phone without cutting a sentence.
+      const sentences=part.trim().replace(/^#{1,4}\s+/gm,'').split(/(?<=[.!?])\s+(?=[A-Z“‘])/u);
+      let paragraph='';
+      for(const sentence of sentences){
+        if(paragraph && paragraph.length+sentence.length>360){blocks.push({type:'paragraph',text:paragraph});paragraph='';}
+        paragraph+=(paragraph?' ':'')+sentence;
+      }
+      if(paragraph)blocks.push({type:'paragraph',text:paragraph});
+    }
   }
   return blocks;
 }

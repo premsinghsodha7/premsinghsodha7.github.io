@@ -10,9 +10,24 @@ const RESERVE = `INSERT INTO chat_limits (key, count, expires_at) VALUES (?, 1, 
     expires_at = excluded.expires_at
   WHERE chat_limits.expires_at <= ? OR chat_limits.count < ? RETURNING count`;
 
-export function modelReply(result, candidates) {
+export function decodeModelReply(result) {
   const raw = result?.choices?.[0]?.message?.content ?? result?.response;
-  try { return validateNaturalReply(typeof raw === 'string' ? JSON.parse(raw) : raw,candidates); } catch { return null; }
+  if(typeof raw!=='string')return raw;
+  // Some providers wrap valid structured output in a Markdown JSON fence.
+  const text=raw.trim().replace(/^```(?:json)?\s*\n?/i,'').replace(/\n?```$/,'').trim();
+  try{return JSON.parse(text);}catch{return null;}
+}
+export function modelReply(result,candidates) {return validateNaturalReply(decodeModelReply(result),candidates);}
+function invalidReplyReason(result,candidates) {
+  const payload=decodeModelReply(result);
+  if(!payload)return 'invalid_model_json';
+  if(!Array.isArray(payload.ids) || payload.ids.length>2)return 'invalid_model_sources';
+  if(payload.ids.some(id=>!candidates.some(record=>record.id===id)))return 'invalid_model_sources';
+  if(typeof payload.answer!=='string')return 'invalid_model_shape';
+  const facts=payload.ids.map(id=>candidates.find(record=>record.id===id)).map(record=>`${record.text} ${record.details||''}`).join(' ');
+  const numbers=new Set(facts.match(/\d+(?:\.\d+)?/g)||[]);
+  if((payload.answer.replace(/^\s*\d+[.)]\s+/gm,'').match(/\d+(?:\.\d+)?/g)||[]).some(number=>!numbers.has(number)))return 'invalid_model_numbers';
+  return 'invalid_model_response';
 }
 
 function response(data, status = 200, allowedOrigin = false, extra = {}) {
@@ -114,7 +129,7 @@ PUBLIC FACTS: `+JSON.stringify(facts)},
       });
       const result = await Promise.race([inference,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('model_timeout')),22000);})]);
       const reply = modelReply(result,candidates);
-      return reply === null ? fallback('invalid_model_response') : response({mode:'ai',...reply,picks:reply.kind==='answer'?reply.ids.map(id=>({id,sentences:[0]})):[]},200,true);
+      return reply === null ? fallback(invalidReplyReason(result,candidates)) : response({mode:'ai',...reply,picks:reply.kind==='answer'?reply.ids.map(id=>({id,sentences:[0]})):[]},200,true);
     } catch (error) { return fallback(error?.message === 'model_timeout' ? 'model_timeout' : 'temporarily_unavailable'); }
     finally { clearTimeout(timer); }
   };
