@@ -2,13 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "prem-portfolio-insights",
   "main": "worker.js",
-  "compatibility_date": "2026-12-18",
+  "compatibility_date": "2026-12-17",
   "workers_dev": true,
+  "preview_urls": false,
   "ai": { "binding": "AI" },
   "d1_databases": [{
     "binding": "CHAT_LIMITS",
     "database_name": "prem-portfolio-chat-limits",
-    "database_id": "REPLACE_WITH_CREATED_D1_DATABASE_ID",
+    "database_id": "eb08760b-6279-493c-be2c-573acd3ddbb1",
     "migrations_dir": "migrations"
   }],
   "observability": { "enabled": false }

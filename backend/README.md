@@ -1,11 +1,13 @@
 # Lightweight hosted portfolio insights
 
-Prepared backend; **not deployed or activated yet**. `data/chat.json` has `endpoint: null`, so the website currently shows instant published facts only. Never label those facts as a model response. The frontend never downloads a model or asks visitors for credentials. The owner must complete Cloudflare account sign-in and any required terms personally.
+The backend is deployed at `https://prem-portfolio-insights.premsinghsodha7.workers.dev`. The owner’s Workers Free plan was verified, D1 `prem-portfolio-chat-limits` was created and migrated, and `CHAT_LIMITS` and `AI` bindings were connected. Genuine hosted inference returned validated source IDs on 18 December 2026. The frontend activation in this release adds the exact endpoint and CSP origin to both public pages. Visitors need no account, credentials, model download or WebGPU.
+
+The browser displays local sourced facts immediately while hosted AI refines source selection. A cold model can be slower; the server has a 12-second deadline and the browser a 15-second request timeout. The assistant selects published facts; it is not an unrestricted general-purpose chatbot. Any new CLI access grant or additional terms must be approved by the owner.
 
 ## One-time owner setup
 
 1. Use a Cloudflare account with **Workers Free**. Verify the plan before deployment. Do not upgrade, add billing, or enable paid inference to complete this setup. Workers AI currently includes 10,000 neurons/day on Free; quotas can change. On a paid account, overage can incur charges. Our app cap is additional protection, not a substitute for checking the plan and shared account usage.
-2. Create D1 database `prem-portfolio-chat-limits`. Copy its database ID into `wrangler.jsonc`. Run `migrations/0001_limits.sql` against that database. Bind it as `CHAT_LIMITS`.
+2. Create D1 database `prem-portfolio-chat-limits`. The current account’s database ID is already recorded in `wrangler.jsonc`; replace it if deploying to a different account. Run `migrations/0001_limits.sql` against that database. Bind it as `CHAT_LIMITS`.
 3. Create module Worker `prem-portfolio-insights`. Bind Workers AI as `AI`. The fixed model is `@cf/zai-org/glm-4.7-flash`, currently supported on Free. Do not add any browser API key or account token.
 4. Deploy `worker.js` with Wrangler (bundles the JSON knowledge imports). Alternatively use the prepared single-file `worker.mjs` in the release artifact with the dashboard editor, add both bindings, and apply the SQL migration through D1. The bundle is generated from this source and embeds only public portfolio facts.
 5. Check `/health`: it must return HTTP 200 with `ready: true`. This checks bindings/table presence, not successful inference. Send one controlled POST from the approved site origin and confirm `mode: ai` with known source IDs. Inspect provider errors in the owner dashboard only if required; never enable request/body logging as a shortcut.
@@ -23,7 +25,7 @@ npx wrangler d1 migrations apply prem-portfolio-chat-limits --remote
 npx wrangler deploy
 ```
 
-Use the same account for D1 and the Worker. Do not deploy the placeholder database ID. The repo contains no owner credentials.
+Use the same account for D1 and the Worker. Confirm the account and existing database ID before deploying. The repo contains no owner credentials.
 
 ## Request and output boundaries
 
@@ -33,7 +35,7 @@ D1 atomic upserts limit inference attempts to **6/minute per network, 20/UTC day
 
 The app stores no question text or transcripts. D1 stores only counters, expiry and daily SHA-256 network identifiers derived from Cloudflare's connecting IP header. These are pseudonymous; expiry is about one day plus cleanup margin, with the minute counter expiring sooner. Expired rows are removed on subsequent requests. No analytics, tools or message-sending are connected. Observability is disabled in the config and code does not log bodies. Cloudflare still processes requests and may retain operational metadata. Standard stateless AI inference is governed by Cloudflare's data policy. Do not claim complete anonymity, absolute security, unlimited free use, or guaranteed instant model latency.
 
-Browser requests time out after eight seconds; the Worker returns fallback after 6.5 seconds. Cancellation stops waiting and stale UI updates, but may not stop inference already started upstream. Counter and output limits still apply. The frontend uses only local canonical text and validated citation URLs.
+Browser requests time out after 15 seconds; the Worker returns fallback after 12 seconds. Cancellation stops waiting and stale UI updates, but may not stop inference already started upstream. Counter and output limits still apply. The frontend uses only local canonical text and validated citation URLs.
 
 ## Verification and rollback
 

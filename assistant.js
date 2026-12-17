@@ -116,7 +116,7 @@ async function answer(question) {
   sources(activeReply.row, records); scrollLog();
   if (!endpoint) { activeReply = undefined; setBusy(false); status('Instant portfolio facts · no download or login'); return; }
   const controller = new AbortController(); activeController = controller;
-  const timeout = setTimeout(()=>controller.abort(), Math.min(10000, Math.max(3000, Number(hostedConfig.timeoutMs) || 8000)));
+  const timeout = setTimeout(()=>controller.abort(), Math.min(20000, Math.max(3000, Number(hostedConfig.timeoutMs) || 15000)));
   status('Instant facts shown · checking AI sources…');
   try {
     const payload = await askHosted(endpoint, text, controller.signal);

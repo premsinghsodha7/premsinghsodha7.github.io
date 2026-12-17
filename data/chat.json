@@ -1,5 +1,5 @@
 {
-  "endpoint": null,
+  "endpoint": "https://prem-portfolio-insights.premsinghsodha7.workers.dev/v1/chat",
   "provider": "Cloudflare Workers AI",
-  "timeoutMs": 8000
+  "timeoutMs": 15000
 }
