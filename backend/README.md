@@ -1,11 +1,11 @@
 # Lightweight hosted portfolio insights
 
-Prepared backend; **not deployed or activated yet**. `data/chat.json` has `endpoint: null`, so the website currently shows instant published facts only. Never label those facts as a model response. The frontend never downloads a model or asks visitors for credentials. The owner must complete Cloudflare account sign-in and any required terms personally.
+Prepared backend; **inference source is not deployed or activated yet**. The owner is signed in, Workers Free was verified, D1 `prem-portfolio-chat-limits` was created and migrated, and a Worker shell with `CHAT_LIMITS` and `AI` bindings is provisioned. Cloudflare Quick Edit failed to load its source workspace; the reviewed source awaits CLI deployment authorization. `data/chat.json` has `endpoint: null`, so the website currently shows instant published facts only. Never label those facts as a model response. The frontend never downloads a model or asks visitors for credentials. Any CLI access grant or additional required terms must be approved by the owner.
 
 ## One-time owner setup
 
 1. Use a Cloudflare account with **Workers Free**. Verify the plan before deployment. Do not upgrade, add billing, or enable paid inference to complete this setup. Workers AI currently includes 10,000 neurons/day on Free; quotas can change. On a paid account, overage can incur charges. Our app cap is additional protection, not a substitute for checking the plan and shared account usage.
-2. Create D1 database `prem-portfolio-chat-limits`. Copy its database ID into `wrangler.jsonc`. Run `migrations/0001_limits.sql` against that database. Bind it as `CHAT_LIMITS`.
+2. Create D1 database `prem-portfolio-chat-limits`. The current account’s database ID is already recorded in `wrangler.jsonc`; replace it if deploying to a different account. Run `migrations/0001_limits.sql` against that database. Bind it as `CHAT_LIMITS`.
 3. Create module Worker `prem-portfolio-insights`. Bind Workers AI as `AI`. The fixed model is `@cf/zai-org/glm-4.7-flash`, currently supported on Free. Do not add any browser API key or account token.
 4. Deploy `worker.js` with Wrangler (bundles the JSON knowledge imports). Alternatively use the prepared single-file `worker.mjs` in the release artifact with the dashboard editor, add both bindings, and apply the SQL migration through D1. The bundle is generated from this source and embeds only public portfolio facts.
 5. Check `/health`: it must return HTTP 200 with `ready: true`. This checks bindings/table presence, not successful inference. Send one controlled POST from the approved site origin and confirm `mode: ai` with known source IDs. Inspect provider errors in the owner dashboard only if required; never enable request/body logging as a shortcut.
@@ -23,7 +23,7 @@ npx wrangler d1 migrations apply prem-portfolio-chat-limits --remote
 npx wrangler deploy
 ```
 
-Use the same account for D1 and the Worker. Do not deploy the placeholder database ID. The repo contains no owner credentials.
+Use the same account for D1 and the Worker. Confirm the account and existing database ID before deploying. The repo contains no owner credentials.
 
 ## Request and output boundaries
 
