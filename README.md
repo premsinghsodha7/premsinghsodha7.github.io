@@ -57,3 +57,11 @@ Project enquiries can open a WhatsApp draft for the visitor to review and send. 
 Removing a recipient address from the current served files cannot remove earlier public Git history or third-party caches. Do not claim absolute secrecy or comprehensive abuse prevention from a static site.
 
 Run `node --test tests/assistant-core.test.mjs` for retrieval, citation URL safety, WhatsApp encoding, and email payload checks. Test actual model load/generation separately on a WebGPU browser; successful local output is not a model-quality benchmark.
+
+## Motion and enquiry refinement — 18 December 2026
+
+The personal hub adds a staged typographic entrance, ambient particles and light, a moving interests band, pointer-responsive profile cards, section reveals, active navigation, orbiting lab labels and a new contact sculpture. Motion pauses offscreen, when the document is hidden, while a dialog is open, and through the global motion control. Reduced-motion styles keep content immediately visible. Experience scripts and styles are local; no new libraries are introduced. AgentPilot links from the latest main branch are preserved.
+
+Both enquiry dialogs share a split illustrated layout on desktop and a single-column layout on phones, with topic shortcuts, live character counts, focused-field feedback, explicit email/WhatsApp actions, sending state and error/success panels. Forms do not persist drafts. The mobile contact shortcut is compact to leave primary page actions accessible. Enter sends a chat question; Shift+Enter inserts a newline. Interrupted model workers terminate to avoid overlapping GPU jobs; browser history restoration returns to quick facts, and slow jobs fall back to published facts.
+
+The owner explicitly requested test mail in this session. A labeled personal-site test reached Gmail before this refinement. Release verification records separately document the final live tests; do not treat provider acceptance alone as inbox delivery.

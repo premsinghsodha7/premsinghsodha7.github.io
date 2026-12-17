@@ -14,6 +14,7 @@ const contactStatus = contact.querySelector('.project-status');
 let knowledge = [], config, worker, aiState = 'off', busy = false, job = 0, activeReply;
 const openers = new WeakMap();
 let candidateFacts = [], modelOutput = '';
+let generationTimer, sendingEmail = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag); node.className = className;
@@ -23,6 +24,8 @@ function element(tag, className, text) {
 function status(text) { stateLabel.textContent = text; }
 function setBusy(value) {
   busy = value; send.disabled = value; query.disabled = value;
+  chat.dataset.busy = String(value);
+  log.setAttribute('aria-busy', String(value));
   stopButton.hidden = !value && aiState !== 'loading';
   chat.querySelectorAll('[data-question]').forEach(button => { button.disabled = value; });
 }
@@ -58,18 +61,38 @@ const ready = Promise.all([
 }).catch(() => { status('Quick facts are temporarily unavailable. The project links on the page still work.'); });
 
 function openDialog(dialog, trigger) {
+  dialog.classList.remove('is-closing');
   openers.set(dialog, trigger || document.activeElement);
   if (!dialog.open) dialog.showModal();
   document.body.classList.add('overlay-open');
   dispatchEvent(new CustomEvent('prem-overlay-change', { detail: { paused: true } }));
   if (dialog === chat && matchMedia('(min-width:641px)').matches) query.focus({ preventScroll: true });
+  if (dialog === contact) dialog.querySelector('.dialog-close').focus({ preventScroll: true });
 }
 document.querySelectorAll('[data-insights-open]').forEach(button => button.addEventListener('click', () => openDialog(chat, button)));
 document.querySelectorAll('[data-contact-open]').forEach(button => button.addEventListener('click', () => {
   if (button.dataset.project) contactForm.elements.project.value = button.dataset.project;
+  updateBriefUI();
   openDialog(contact, button);
 }));
-document.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+function closeDialog(dialog) {
+  if (!dialog.open || dialog.classList.contains('is-closing')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.dataset.motion === 'paused') { dialog.close(); return; }
+  dialog.classList.add('is-closing');
+  const finish = () => { clearTimeout(timer); dialog.removeEventListener('animationend', onEnd); dialog.classList.remove('is-closing'); if (dialog.open) dialog.close(); };
+  const onEnd = event => { if (event.target === dialog && event.animationName === 'dialog-leave') finish(); };
+  const timer = setTimeout(finish, 260);
+  dialog.addEventListener('animationend', onEnd);
+}
+document.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => closeDialog(button.closest('dialog'))));
+for (const dialog of [chat, contact]) {
+  dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(dialog); });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog(dialog);
+  });
+}
 for (const dialog of [chat, contact]) dialog.addEventListener('close', () => {
   const paused = chat.open || contact.open;
   document.body.classList.toggle('overlay-open', paused);
@@ -103,13 +126,18 @@ async function answer(question) {
   ];
   worker.postMessage({ kind: 'generate', id: ++job, messages, factIds: records.map(record => record.id) });
   status('Finding relevant facts on this device…');
+  generationTimer = setTimeout(() => { interrupt(); status('Local AI took too long. Showing published facts instead.'); }, 60000);
 }
 chat.querySelector('form').addEventListener('submit', event => { event.preventDefault(); answer(query.value); });
+query.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); chat.querySelector('form').requestSubmit(); }
+});
 chat.querySelectorAll('[data-question]').forEach(button => button.addEventListener('click', () => answer(button.dataset.question)));
 
 function interrupt() {
-  worker?.postMessage({ kind: 'interrupt' });
-  if (aiState === 'loading') { worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Enable local AI'; progress.hidden = true; }
+  clearTimeout(generationTimer);
+  // Termination prevents a stopped job overlapping a new generation on the same GPU engine.
+  if (busy || aiState === 'loading') { worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Enable local AI'; progress.hidden = true; }
   if (activeReply) { activeReply.body.textContent = candidateFacts[0]?.text || 'Generation stopped. Quick facts remain available.'; sources(activeReply.row, candidateFacts.slice(0, 1)); }
   job++; activeReply = undefined; setBusy(false); status(aiState === 'ready' ? 'Local AI ready · runs on your device' : 'Quick facts · no account needed');
 }
@@ -126,6 +154,7 @@ function makeWorker() {
     else if (value.kind === 'ready') { aiState = 'ready'; progress.hidden = true; aiButton.textContent = 'Turn off local AI'; setBusy(false); status('Local AI ready · runs on your device'); }
     else if (value.kind === 'token' && activeReply) { modelOutput += value.text; }
     else if (value.kind === 'done') {
+      clearTimeout(generationTimer);
       if (activeReply) {
         const chosen = selectedFacts(modelOutput, candidateFacts);
         activeReply.body.textContent = chosen.map(record => record.text).join('\n\n');
@@ -135,11 +164,10 @@ function makeWorker() {
     } else if (value.kind === 'cache-cleared') {
       worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Enable local AI'; progress.hidden = true; setBusy(false); status('Downloaded model removed from this website’s cache.');
     } else if (value.kind === 'error') {
-      if (activeReply) activeReply.body.textContent = value.message;
-      activeReply = undefined; worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Try local AI again'; progress.hidden = true; setBusy(false); status(value.message);
+      interrupt(); worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Try local AI again'; progress.hidden = true; setBusy(false); status(value.message);
     }
   };
-  worker.onerror = () => { worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Try local AI again'; progress.hidden = true; setBusy(false); status('This device could not start local AI. Quick facts still work.'); };
+  worker.onerror = () => { interrupt(); worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Try local AI again'; progress.hidden = true; setBusy(false); status('This device could not start local AI. Quick facts still work.'); };
 }
 aiButton.addEventListener('click', () => {
   if (aiState === 'ready') { interrupt(); worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Enable local AI'; status('Quick facts · no account needed'); return; }
@@ -154,25 +182,44 @@ chat.querySelector('.insights-remove-model').addEventListener('click', () => {
 });
 
 function brief() { return Object.fromEntries(new FormData(contactForm)); }
-contact.querySelector('.project-whatsapp').addEventListener('click', async () => {
-  await ready; if (!config) { contactStatus.textContent = 'Contact options could not load. Please use the LinkedIn link.'; return; }
-  try { window.open(whatsappLink(config.whatsapp, brief()), '_blank', 'noopener,noreferrer'); }
-  catch { contactStatus.textContent = 'The WhatsApp route is unavailable. Please use LinkedIn.'; }
+function contactFeedback(text, kind = '') { contactStatus.textContent = text; contactStatus.dataset.kind = kind; }
+function updateBriefUI() {
+  contact.querySelector('.enquiry-character-count').textContent = `${contactForm.elements.message.value.length.toLocaleString()} / 1,500`;
+  contact.querySelectorAll('[data-enquiry-topic]').forEach(button => button.setAttribute('aria-pressed', String(contactForm.elements.project.value === button.dataset.enquiryTopic)));
+}
+contact.querySelectorAll('[data-enquiry-topic]').forEach(button => button.addEventListener('click', () => {
+  contactForm.elements.project.value = button.dataset.enquiryTopic; updateBriefUI();
+}));
+contactForm.addEventListener('input', () => { updateBriefUI(); if (contactStatus.dataset.kind !== 'working') contactFeedback(''); });
+contactForm.addEventListener('reset', () => queueMicrotask(updateBriefUI));
+contact.addEventListener('close', updateBriefUI);
+contact.querySelector('.project-whatsapp').addEventListener('click', () => {
+  if (!config) { contactFeedback('Contact options are still loading. Please try again or use LinkedIn.', 'error'); return; }
+  try { window.open(whatsappLink(config.whatsapp, brief()), '_blank', 'noopener,noreferrer'); contactFeedback('Review your draft in WhatsApp and choose Send. Nothing is sent automatically.', 'success'); }
+  catch { contactFeedback('The WhatsApp route is unavailable. Please use LinkedIn.', 'error'); }
 });
 contactForm.addEventListener('submit', async event => {
-  event.preventDefault(); await ready;
+  event.preventDefault(); if (sendingEmail) return; sendingEmail = true; await ready;
   const fields = brief();
-  if (fields.website) { contactStatus.textContent = 'Please check the form and try again.'; return; }
   const button = contact.querySelector('.project-email-send');
+  const label = button.querySelector('.send-label');
+  const lock = value => {
+    button.disabled = value; button.classList.toggle('is-sending', value);
+    label.textContent = value ? 'Sending…' : 'Send by email';
+    contactForm.setAttribute('aria-busy', String(value));
+    contactForm.querySelectorAll('input,textarea,[data-enquiry-topic],.project-whatsapp').forEach(input => { input.disabled = value; });
+  };
   try {
+    if (fields.website) throw Error('Please check the form and try again.');
     const payload = emailPayload(fields, config?.email?.formKey);
-    button.disabled = true; contactStatus.textContent = 'Sending your project enquiry…';
+    lock(true); contactFeedback('Sending your project enquiry…', 'working');
     const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000), credentials: 'omit', referrerPolicy: 'no-referrer' });
     const result = await response.json();
-    if (!response.ok || !result.success) throw Error('The email relay could not accept the message. Your draft is still here; you can use WhatsApp instead.');
-    contactStatus.textContent = 'Your enquiry was accepted by the email relay. Prem can reply to the address you provided.';
+    if (!response.ok || result.success !== true) throw Error('The email relay could not accept the message. Your draft is still here; you can use WhatsApp instead.');
+    contactFeedback('Your enquiry is on its way. The email relay accepted your message, and Prem can reply to the address you provided.', 'success');
     contactForm.reset();
-  } catch (error) { contactStatus.textContent = error.message || 'The message could not be sent. Your draft is still here.'; }
-  finally { button.disabled = false; }
+  } catch (error) { contactFeedback(error.name === 'TimeoutError' ? 'The relay is taking too long to confirm. Please wait before retrying to avoid duplicate messages. Your draft is still here.' : error.message || 'The message could not be sent. Your draft is still here.', 'error'); }
+  finally { sendingEmail = false; lock(false); }
 });
-addEventListener('pagehide', () => worker?.terminate());
+addEventListener('pagehide', () => { interrupt(); worker?.terminate(); worker = undefined; aiState = 'off'; aiButton.textContent = 'Enable local AI'; });
+addEventListener('pageshow', event => { if (event.persisted) status('Quick facts · no account needed'); });
