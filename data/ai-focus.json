@@ -15,7 +15,7 @@
     "https://github.com/Mihirajmera/agent-access-review/pull/12",
     "https://github.com/Mihirajmera/llm-redteam-evidence/pull/12"
   ],
-  "scope": "Provider/API explorer snippets are illustrative. The optional portfolio assistant runs a small model locally in a WebGPU browser without paid API calls or visitor credentials. Quick facts require no model download. No prediction service is connected.",
+  "scope": "Provider/API explorer snippets are illustrative. The portfolio assistant shows instant published facts without a model download or visitor credentials. Optional Cloudflare-hosted source selection requires owner activation; data/chat.json controls the endpoint. No prediction service is connected.",
   "ecosystem_exploration": [
     "Mistral",
     "Hugging Face",

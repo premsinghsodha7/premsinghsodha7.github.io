@@ -1,14 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { retrieve, selectedFacts, safeSource, whatsappLink, emailPayload } from '../assistant-core.js';
-
-test('local AI can only select supplied facts and cannot render invented claims', () => {
-  const records=[{id:'ledgercopilot',text:'Verified project scope.'}];
-  assert.deepEqual(selectedFacts('{"ids":["ledgercopilot"]}',records),records);
-  assert.deepEqual(selectedFacts('{"ids":["invented"],"answer":"Invented jobs"}',records),records);
-  assert.deepEqual(selectedFacts('<script>bad()</script>',records),records);
-  assert.deepEqual(selectedFacts('{"ids":null}',records),records);
-});
+import { retrieve, safeSource, whatsappLink, emailPayload } from '../assistant-core.js';
 
 test('portfolio retrieval distinguishes named projects from unrelated questions', () => {
   const records = [

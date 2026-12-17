@@ -21,14 +21,6 @@ export function safeSource(url, origin) {
   } catch {}
   return null;
 }
-export function selectedFacts(output, records) {
-  try {
-    const ids = JSON.parse(output).ids;
-    if (!Array.isArray(ids) || ids.length > 2) return records.slice(0, 1);
-    const chosen = [...new Set(ids)].map(id => records.find(record => record.id === id)).filter(Boolean);
-    return chosen.length ? chosen : records.slice(0, 1);
-  } catch { return records.slice(0, 1); }
-}
 export function whatsappLink(number, brief = {}) {
   if (!/^\d{8,15}$/.test(number)) throw new Error('Invalid contact route');
   const clean = value => String(value || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim();

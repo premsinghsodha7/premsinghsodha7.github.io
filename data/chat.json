@@ -1,0 +1,5 @@
+{
+  "endpoint": null,
+  "provider": "Cloudflare Workers AI",
+  "timeoutMs": 8000
+}
