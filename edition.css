@@ -34,3 +34,5 @@ body.portfolio.edition{--bg:#0a101d;--panel:#101c30;--ink:#eef3fb;--muted:#a6b4c
 @media(prefers-reduced-motion:reduce){.lab-preview>a{transform:none;transition:none}.lab-preview>a:hover{transform:none}}
 
 .motion-paused .lab-preview>a,.motion-paused .profile-route:hover,.motion-paused .conversation-card:hover,.motion-paused .provider-buttons>button:hover{transform:none;transition:none}
+
+.independent-practice{border-left-color:var(--accent,#bdcffc)}.practice-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:22px}.independent-practice .company{font-size:.65rem;line-height:1.8;letter-spacing:.08em}

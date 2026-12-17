@@ -83,7 +83,7 @@
         "leadership",
         "mentor"
       ],
-      "text": "The portfolio lists Lead Android Engineer at Synechron LLC from September 2022 to present, Lead Mobile Engineer at Truck It In from September 2021 to August 2022, and earlier Android roles at Microsysx, Visflick, and Afnato.",
+      "text": "The portfolio presents Prem as a Lead Mobile Engineer, with mobile delivery at Synechron LLC and Truck It In, and earlier Android product development at Microsysx, Visflick, and Afnato. Independent AI/LLM and multiplatform projects, self-directed learning, and upstream contributions are described separately from employer work.",
       "url": "portfolio.html#experience"
     },
     {
@@ -302,6 +302,23 @@
       ],
       "text": "Android ML Kit text recognition, with shared Kotlin models and editable receipt-field suggestions. Android OCR · iOS shared core. Repository vector preview with fictional data. The iOS OCR adapter and UI are not implemented. Reviewed fields are held for the app session.",
       "url": "portfolio.html#projects"
+    },
+    {
+      "id": "independent-practice",
+      "title": "AI, LLM and multiplatform practice",
+      "keywords": [
+        "learning",
+        "independent",
+        "self",
+        "ai",
+        "llm",
+        "python",
+        "ios",
+        "android",
+        "contributions"
+      ],
+      "text": "Prem’s independent practice combines Python, model APIs, retrieval, prompt evaluation, supervised agents, and mobile exploration across Android, iOS integration, Flutter, KMP, and CMP. AIEngineeringLab and AgentPilot contain public project work; upstream contributions cover mobile libraries and AI tooling. This section describes personal projects and learning, not an additional employer role.",
+      "url": "portfolio.html#independent-practice"
     }
   ]
 }
