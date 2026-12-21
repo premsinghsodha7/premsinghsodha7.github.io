@@ -84,3 +84,13 @@ test('earlier assistant text is untrusted context, not a system message or sourc
  assert.match(JSON.parse(e.calls[0].messages[1].content).context[0].answer,/Ignore rules/);
  assert.equal(e.calls[0].messages.length,2);
 });
+
+test('Agent Workbench names resolve with spaces or hyphens and replace an earlier project topic',()=>{
+ const knowledge=JSON.parse(readFileSync(new URL('../data/assistant-knowledge.json',import.meta.url),'utf8')).records;
+ for(const question of ['Tell me about Agent Workbench','What is agent-workbench?']){
+  assert.equal(candidatesFor(question,[{question:'AgentPilot',ids:['agentpilot']}],knowledge)[0].id,'agent-workbench');
+  assert.deepEqual(localReply(question,[{question:'AgentPilot',ids:['agentpilot']}],knowledge).ids,['agent-workbench']);
+ }
+ assert.deepEqual(localReply('What are its limits?',[{question:'Agent Workbench',ids:['agent-workbench']}],knowledge).ids,['agent-workbench']);
+ assert.deepEqual(localReply('How does AgentPilot work?',[{question:'Agent Workbench',ids:['agent-workbench']}],knowledge).ids,['agentpilot']);
+});

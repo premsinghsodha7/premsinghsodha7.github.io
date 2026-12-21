@@ -1,8 +1,8 @@
-import {createWordReveal} from './chat-reveal.js?v=stream-r2-20261218';
-import { renderAnswer } from './chat-format.js?v=stream-r2-20261218';
+import {createWordReveal} from './chat-reveal.js?v=products-20261221';
+import { renderAnswer } from './chat-format.js?v=products-20261221';
 import { safeSource, whatsappLink, emailPayload } from './assistant-core.js';
-import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=stream-r2-20261218';
-import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=stream-r2-20261218';
+import { chatEndpoint, remoteFacts, askHosted } from './hosted-chat.js?v=products-20261221';
+import { localReply, replyText, followUps, contextFor } from './conversation-core.js?v=products-20261221';
 
 const chat = document.querySelector('#insights-dialog');
 const contact = document.querySelector('#project-dialog');
@@ -73,7 +73,7 @@ window.visualViewport?.addEventListener('resize',fitChatViewport);
 window.visualViewport?.addEventListener('scroll',fitChatViewport);
 addEventListener('resize',fitChatViewport);
 
-const readData = path => fetch(`${path}?v=stream-r2-20261218`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
+const readData = path => fetch(`${path}?v=products-20261221`, { cache:'no-cache',signal:AbortSignal.timeout(8000) }).then(response=>{if(!response.ok)throw Error();return response.json();});
 const factsReady=readData('data/assistant-knowledge.json').then(data=>{
   if(Array.isArray(data.records))knowledge=data.records;
   if(!busy)status(knowledge.length?'Let’s explore Prem’s work':'The guide is taking a moment to connect');

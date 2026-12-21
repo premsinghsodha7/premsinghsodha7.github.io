@@ -1,5 +1,5 @@
 {
-  "verified": "2026-12-18",
+  "verified": "2026-12-21",
   "records": [
     {
       "id": "about",
@@ -332,8 +332,9 @@
         "android",
         "contributions"
       ],
-      "text": "Prem’s independent practice combines Python, model APIs, retrieval, prompt evaluation, supervised agents, and mobile exploration across Android, iOS integration, Flutter, KMP, and CMP. AIEngineeringLab and AgentPilot contain public project work; upstream contributions cover mobile libraries and AI tooling. This section describes personal projects and learning, not an additional employer role.",
-      "url": "portfolio.html#independent-practice"
+      "text": "Prem’s independent practice combines Python, model APIs, retrieval, prompt evaluation, supervised agents, and mobile exploration across Android, iOS integration, Flutter, KMP, and CMP. AIEngineeringLab, Agent Workbench and AgentPilot contain public project work; upstream contributions cover mobile libraries and AI tooling. This section describes personal projects and learning, not an additional employer role.",
+      "url": "portfolio.html#independent-practice",
+      "details": " Agent Workbench adds portable roles, skills and an optional specialist/coordinator studio; AgentPilot adds local conversations and supervised actions. These are separate independent projects with their own setup requirements."
     },
     {
       "id": "agentpilot",
@@ -348,10 +349,34 @@
         "agent",
         "approvals"
       ],
-      "text": "AgentPilot is an experimental local workbench connecting Ollama vision models with a separate browser session, explicit action approvals, revision guidance, and an activity export. Local vision inference and action approvals require an installed model and a user-controlled runtime. The allowlist is not a network sandbox; model output requires review.",
+      "text": "AgentPilot is Prem’s experimental local workspace for Ollama conversations and supervised browser tasks. A vision model proposes actions in a dedicated browser; the user reviews, approves or revises each proposal. Optional macOS desktop mode requires separate consent and system permissions. The local companion and installed model are required; a hosted project page alone does not run the agent.",
       "url": "portfolio.html#lab-agentpilot",
-      "details": "The experimental Python workbench connects an installed Ollama vision model to a dedicated temporary Chromium session. Its loop captures a screen, asks the model for a proposed action, validates it, requires human approval, executes it and returns the next screen with recent outcomes. The workbench supports installed-model selection, optional visible-control hints, target highlights/overrides, revision guidance, bounded proposals, completion review and a metadata-only activity export. Text chat is separate and cannot see the page or use tools. Browser navigation uses exact HTTPS hostname allowlists including redirects and frames; new tabs are closed, downloads and service workers are blocked, and actions/keys are allowlisted. A lost connection or model failure pauses for review/retry; it does not replay actions. Browser sessions remain open for inspection until explicitly closed. Optional macOS desktop mode needs a startup flag, explicit session consent and system permissions. Local model weights and runtime are required. The allowlist is not a network sandbox, model output can be wrong, and human approvals do not establish correctness. The local companion binds to loopback with a private session token. This is independent experimental work, not an autonomous production service.",
-      "sourceUrl": "https://github.com/premsinghsodha7/AgentPilot"
+      "details": "The Python workbench connects an installed Ollama vision model to a dedicated temporary Chromium session. Its loop captures a screen, proposes an action, validates it, asks for individual approval, executes it and returns the next screen. Features include model selection, optional visible-control hints, target highlights and overrides, revision guidance, bounded proposals, an optional success checklist, completion review and metadata-only activity export. Conversation tools include local history, search, rename, branching, copy, Markdown rendering and explicit backup/merge. Chat messages, conversation instructions and model choices are saved locally in an unencrypted database; unsent drafts remain in the current tab. Only a bounded recent context goes to the selected model. Text chat has no access to screenshots or browser actions. Browser navigation uses exact HTTPS hostname allowlists; downloads, new tabs and service workers are blocked. The allowlist is not a network sandbox. Model or connection failures pause for review rather than replaying actions. Browser sessions stay open until explicitly closed. The companion binds to loopback with a private session token. Experimental project-file questions require explicit file selection and review; they do not edit files. Unlike Agent Workbench, AgentPilot focuses on local conversation and individually supervised browser/desktop action. This is independent experimental work, and model proposals and completion claims still need human review.",
+      "sourceUrl": "https://github.com/premsinghsodha7/AgentPilot",
+      "reviewed_commit": "62acec29584caddb49a51c1dc4d66e226cb51bfa"
+    },
+    {
+      "id": "agent-workbench",
+      "title": "Agent Workbench",
+      "keywords": [
+        "agent workbench",
+        "agent-workbench",
+        "agents",
+        "roles",
+        "skills",
+        "coordinator",
+        "specialists",
+        "studio",
+        "workflows",
+        "products",
+        "OpenAI Agents SDK",
+        "dry run"
+      ],
+      "text": "Agent Workbench is Prem’s open-source collection of reusable agent roles, skills, and collaboration workflows, with an optional Python studio for specialists and a coordinator. Portable playbooks can be used with an existing assistant. The local dry run makes no model calls; live studio runs need a configured OpenAI API key and model access, and provider usage can incur charges.",
+      "details": "The project helps structure a task through a goal, responsibilities, shared context, permissions, evidence and human review. Built-in studio teams cover software, research and operations; a JSON configuration can select one to eight specialists. The Python runtime uses the OpenAI Agents SDK, while portable playbooks can be used with other hosts; this does not mean the runtime is tested with every provider. Roles and skills are instructions, not running agents or security controls. The default runtime has no project tools. Optional reads, narrow text edits and a fixed Python unittest command can be enabled explicitly; the test command is not sandboxed and can act with the OS user’s permissions. Selected content may go to the model provider. This is an independent project, not an employer deployment or production assurance claim. The published visual guide explains setup, teams, examples and safety boundaries. Unlike AgentPilot, it organizes specialist work rather than operating a supervised browser session.",
+      "url": "portfolio.html#agent-workbench",
+      "sourceUrl": "https://github.com/premsinghsodha7/agent-workbench",
+      "reviewed_commit": "e57ca0802fcac5ee2ddc107cfeadf2f66e7e5aad"
     }
   ]
 }

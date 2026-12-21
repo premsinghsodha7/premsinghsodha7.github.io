@@ -9,7 +9,7 @@ Static HTML, CSS, JavaScript, and self-hosted Three.js on GitHub Pages. Publish 
 
 The warm personal hub focuses on Prem, profile links, writing, current interests, a compact AI-lab spotlight, and automatically refreshed public upstream activity. Its introduction has an original orbital identity sculpture and monogram.
 
-The navy engineering portfolio contains five Applied AI Engineering Lab projects, seven mobile projects, five mobile platform views, an eight-provider API explorer, AI system design topics, chat and coding tools, fourteen upstream contribution cards, professional experience, and engineering approach. Portfolio details are not duplicated on the personal hub.
+The navy engineering portfolio now opens with a bold Products section featuring Agent Workbench and AgentPilot, followed by five Applied AI Engineering Lab projects, seven mobile projects, five mobile platform views, an eight-provider API explorer, AI system design topics, chat and coding tools, fourteen upstream contribution cards, professional experience, and engineering approach. Portfolio details are not duplicated on the personal hub.
 
 ## Content and provenance
 
@@ -42,7 +42,7 @@ Three.js 0.180.0 is self-hosted under its MIT license. Manrope is self-hosted un
 
 ## Maintenance and validation
 
-Keep data/projects.json, data/ai-projects.json, data/providers.json, and data/contributions.json aligned with rendered HTML. Change the version in both pages and 404.html when publishing new assets. edition.css and edition.js implement the distinct page layouts and workbench controls over the shared foundation.
+Keep data/agent-products.json, data/projects.json, data/ai-projects.json, data/providers.json, and data/contributions.json aligned with rendered HTML. Change the version in both pages and 404.html when publishing new assets. edition.css and edition.js implement the distinct page layouts and workbench controls over the shared foundation.
 
 Check both pages at desktop, tablet, 390px and 320px widths; project filters; five platform views; eight provider panels and code disclosures; three contribution filters; mobile menus; global pause; static graphics; and local asset/fragment references. UI screenshots and offline smoke checks do not establish live-model quality or production acceptance.
 
@@ -69,3 +69,11 @@ The personal hub adds a staged typographic entrance, ambient particles and light
 Both enquiry dialogs share a split illustrated layout on desktop and a single-column layout on phones, with topic shortcuts, live character counts, focused-field feedback, explicit email/WhatsApp actions, sending state and error/success panels. Forms do not persist drafts. The mobile contact shortcut is compact to leave primary page actions accessible. Enter sends a chat question; Shift+Enter inserts a newline. Stop, clear, closing the chat and page navigation abort browser requests and discard stale replies. Browser history restoration returns to instant facts. The server has a response deadline; an upstream inference may still finish after a client cancellation, so counter limits apply before every attempt.
 
 The owner explicitly requested test mail in this session. A labeled personal-site test reached Gmail before this refinement. Release verification records separately document the final live tests; do not treat provider acceptance alone as inbox delivery.
+
+## Products and fixed site navigation — 21 December 2026
+
+Both profiles feature Agent Workbench and AgentPilot in a Products section, with original CSS workflow illustrations labeled as concepts. The portfolio contains fuller descriptions, setup/scope disclosures, source links and the AgentPilot workspace route; the personal hub uses shorter introductions. Existing `#agent-workbench` and `#lab-agentpilot` anchors remain available. `agent-workbench/` retains the previously published guide content.
+
+Facts were checked against Agent Workbench e57ca0802fcac5ee2ddc107cfeadf2f66e7e5aad and AgentPilot 62acec29584caddb49a51c1dc4d66e226cb51bfa. Portable workbench instructions are distinct from its optional OpenAI Agents SDK runtime. AgentPilot's local companion, installed model and supervised actions are distinguished from its public website; local chat history is unencrypted. Chat knowledge carries both projects and resolves Agent Workbench names with spaces or hyphens.
+
+`family-nav.css` and `family-nav.js` provide fixed headers, a site/product switcher, scroll progress, mobile menu handling and visibility-aware product entrances. The same navigation assets are applied to the GitHub Pages Workbench guide and the owned AgentPilot landing/workspace pages. Existing audiences, companion connection logic, downloads and enquiry routes are preserved. Motion honors reduced-motion preferences and pause controls.
