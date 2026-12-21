@@ -16,9 +16,15 @@
   function revealQuiet(){if(quiet.matches || body.dataset.motion==='paused')cards.forEach(card=>card.classList.add('product-revealed'));}
   quiet.addEventListener('change',revealQuiet);addEventListener('prem-motion-change',revealQuiet);
   const motion=document.querySelector('[data-family-motion-toggle]');
-  if(motion){let paused=quiet.matches;try{paused ||= sessionStorage.getItem('prem-motion-paused')==='true';}catch{}const apply=()=>{body.classList.toggle('family-quiet',paused);body.dataset.motion=paused?'paused':'playing';motion.textContent=paused?'Play motion':'Pause motion';motion.setAttribute('aria-pressed',String(paused));};apply();motion.addEventListener('click',()=>{paused=!paused;apply();try{sessionStorage.setItem('prem-motion-paused',String(paused));}catch{}});quiet.addEventListener('change',event=>{paused=event.matches;apply();});}
+  if(motion){let paused=quiet.matches;try{paused ||= sessionStorage.getItem('prem-motion-paused')==='true';}catch{}const apply=()=>{body.classList.toggle('family-quiet',paused);body.dataset.motion=paused?'paused':'playing';motion.textContent=paused?'Play motion':'Pause motion';motion.title=motion.textContent;motion.setAttribute('aria-label',motion.textContent);motion.setAttribute('aria-pressed',String(paused));};apply();motion.addEventListener('click',()=>{paused=!paused;apply();try{sessionStorage.setItem('prem-motion-paused',String(paused));}catch{}});quiet.addEventListener('change',event=>{paused=event.matches;apply();});}
   const menu=document.querySelector('[data-family-menu]'),panel=document.querySelector('.family-menu-panel');
   const closeMenu=()=>{menu?.setAttribute('aria-expanded','false');panel?.classList.remove('is-open');};
+  switchers.forEach(item=>item.addEventListener('toggle',()=>{
+    if(!item.open)return;
+    closeMenu();
+    document.querySelector('.menu-toggle')?.setAttribute('aria-expanded','false');
+    document.querySelector('#nav-links')?.classList.remove('open');
+  }));
   menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));panel?.classList.toggle('is-open',open);});
   panel?.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
   document.addEventListener('click',event=>{if(!event.target.closest('[data-family-menu]') && !event.target.closest('.family-menu-panel'))closeMenu();});
