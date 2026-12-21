@@ -2,7 +2,8 @@ import { retrieve } from './assistant-core.js';
 
 export const replyKinds = ['answer','clarify','unknown','outside','hello','thanks'];
 export const sentenceParts = record => String(record.text).split(/(?<=[.!?])\s+/u).filter(Boolean);
-const projects = new Set(['ledgercopilot','promptgauge','contextforge','modeldock','safeprompt','fintechflowkmp','roamlykmp','composekit','habitgardenkmp','pantrypal','a11ylenskmp','receiptlenskmp','agentpilot']);
+const projects = new Set(['ledgercopilot','promptgauge','contextforge','modeldock','safeprompt','fintechflowkmp','roamlykmp','composekit','habitgardenkmp','pantrypal','a11ylenskmp','receiptlenskmp','agentpilot','agent-workbench']);
+const namesProject=(question,record)=>question.toLowerCase().replace(/[^a-z0-9]/g,'').includes(record.id.replace(/[^a-z0-9]/g,''));
 
 // Natural replies are bounded text. Links and actions always come from canonical site data.
 export function validateNaturalReply(payload, records) {
@@ -39,7 +40,7 @@ export function validateReply(payload, records) {
 }
 
 export function candidatesFor(question, context, records) {
-  const named=records.filter(record=>projects.has(record.id) && question.toLowerCase().includes(record.id));
+  const named=records.filter(record=>projects.has(record.id) && namesProject(question,record));
   const direct = retrieve(question,records,5);
   const previous = context.slice(-2).flatMap(turn=>turn.ids).map(id=>records.find(record=>record.id===id)).filter(Boolean);
   const followUp = /\b(it|its|that|those|they|them|more|else|also|limits|stack|how about|what about)\b/i.test(question);
@@ -53,7 +54,7 @@ export function localReply(question, context, records) {
   if (/^(thanks|thank you|great,? thanks|cheers)[!.\s]*$/i.test(q)) return {kind:'thanks',picks:[],ids:[]};
   const followUp = /\b(it|its|that|those|they|them|more|limits|stack)\b/i.test(q);
   const direct = retrieve(q,records,2);
-  const named=records.filter(record=>projects.has(record.id) && q.toLowerCase().includes(record.id));
+  const named=records.filter(record=>projects.has(record.id) && namesProject(q,record));
   const previous = context.at(-1)?.ids.map(id=>records.find(record=>record.id===id)).filter(Boolean) || [];
   if (followUp && !previous.length && !direct.some(record=>projects.has(record.id))) return {kind:'clarify',picks:[],ids:[]};
   const chosen = named.length ? named.slice(0,2) : followUp && previous.length ? previous.slice(0,1) : direct.slice(0,/compare|\bvs\b/i.test(q)?2:1);

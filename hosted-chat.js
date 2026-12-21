@@ -1,4 +1,4 @@
-import {readEvents} from './event-stream.js?v=stream-20261218';
+import {readEvents} from './event-stream.js?v=products-20261221';
 export function chatEndpoint(config, pageOrigin) {
   if (!config?.endpoint) return null;
   try {
@@ -52,5 +52,5 @@ export async function askHosted(endpoint, question, signal, fetcher=fetch, conte
   chunks.forEach(chunk=>{bytes.set(chunk,offset);offset+=chunk.byteLength;});
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-import { validateReply, contextFor } from './conversation-core.js?v=stream-20261218';
+import { validateReply, contextFor } from './conversation-core.js?v=products-20261221';
 
