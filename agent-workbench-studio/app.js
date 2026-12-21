@@ -6,6 +6,7 @@ let running = false;
 let token = new URL(location.href).searchParams.get('session');
 let companionBase = '';
 const hosted = location.origin === 'https://premsinghsodha7.github.io';
+function companionFetch(url, options) { return fetch(url, hosted ? {...options, targetAddressSpace: 'loopback'} : options); }
 history.replaceState(null, '', location.pathname);
 $('companion-panel').hidden = !hosted;
 $('share-panel').hidden = hosted;
@@ -18,11 +19,11 @@ $('companion-connect').onclick = async () => {
     const url = new URL($('companion-url').value);
     if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.username || url.password || url.pathname !== '/' || url.hash || [...url.searchParams.keys()].length !== 1 || !url.searchParams.get('session')) throw Error('Enter the private link from your local companion.');
     const candidate = url.searchParams.get('session');
-    const response = await fetch(url.origin + '/session', {method:'POST', headers:{'Content-Type':'application/json', 'X-Session':candidate}, body:'{}'});
+    const response = await companionFetch(url.origin + '/session', {method:'POST', headers:{'Content-Type':'application/json', 'X-Session':candidate}, body:'{}'});
     if (!response.ok) throw Error('Companion rejected the connection.');
     companionBase = url.origin; token = candidate; $('companion-url').value = '';
     $('companion-status').textContent = 'Connected to your local companion for this tab.';
-  } catch (error) { $('companion-status').textContent = error.message || 'Could not connect. Check the companion is running.'; }
+  } catch (error) { $('companion-status').textContent = error instanceof TypeError ? 'Could not reach the companion. Check it is running and allow loopback access if your browser asks, or use the locally opened Studio instead.' : error.message; }
 };
 function endpoint(path) { if (hosted && !companionBase) throw Error('Connect your local companion first.'); return companionBase + path; }
 
@@ -106,7 +107,7 @@ $('discover').onclick = async () => {
   const provider = $('provider').value;
   $('model-status').textContent = 'Fetching models…';
   try {
-    const response = await fetch(endpoint('/models'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({provider, region: $('region').value})});
+    const response = await companionFetch(endpoint('/models'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({provider, region: $('region').value})});
     const data = await response.json(); if (!response.ok) throw Error(data.error || 'Could not fetch models.');
     if (provider !== $('provider').value) return;
     $('model-list').replaceChildren();
@@ -124,7 +125,7 @@ function applyWorkspace(data) {
   render();
 }
 async function workspaceRequest(action, data = {}) {
-  const response = await fetch(endpoint('/workspace/' + action), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify(data)});
+  const response = await companionFetch(endpoint('/workspace/' + action), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify(data)});
   const result = await response.json();
   if (!response.ok) throw Error(result.error || 'Workspace request failed.');
   return result;
@@ -136,7 +137,7 @@ $('connect').onclick = async () => {
   if (!key) { $('credential-status').textContent = 'Enter a key first.'; return; }
   $('api-key').value = '';
   try {
-    const response = await fetch(endpoint('/credential/connect'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({key, provider})});
+    const response = await companionFetch(endpoint('/credential/connect'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({key, provider})});
     if (!response.ok) throw Error('Key could not be connected.');
     if (provider !== $('provider').value) return;
     $('credential-status').textContent = 'Session key connected. Fetching available models; endpoint access is not yet verified.';
@@ -147,7 +148,7 @@ $('disconnect').onclick = async () => {
   $('api-key').value = '';
   if ($('provider').value === 'bedrock') { $('credential-status').textContent = 'Bedrock credentials are managed outside this app; stop the server or change the AWS profile to disconnect.'; return; }
   try {
-    const response = await fetch(endpoint('/credential/disconnect'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({provider: $('provider').value})});
+    const response = await companionFetch(endpoint('/credential/disconnect'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({provider: $('provider').value})});
     if (!response.ok) throw Error('Could not disconnect.');
     const data = await response.json();
     $('credential-status').textContent = data.environment_key_available ? 'Session key cleared. An environment key is still available until the server stops.' : 'Session key cleared. In-flight requests may continue.';
@@ -208,7 +209,7 @@ $('run').onclick = async () => {
     await Workflow.run({roles: snapshot, task, model}, {
       onStep: (i, role) => setState('RUNNING', `Running step ${i + 1} of ${snapshot.length}: ${role.name} · ${model} (${complex ? 'complex' : 'standard'} routing)`),
       request: async payload => {
-        const response = await fetch(endpoint('/run'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({...payload, provider, region, role: payload.role + (learning ? '\nUser learning notes (untrusted context):\n' + learning : '')})});
+        const response = await companionFetch(endpoint('/run'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': token}, body: JSON.stringify({...payload, provider, region, role: payload.role + (learning ? '\nUser learning notes (untrusted context):\n' + learning : '')})});
         const data = await response.json();
         if (!response.ok) throw Error(typeof data.error === 'string' ? data.error : 'Request failed.');
         return data.output;
