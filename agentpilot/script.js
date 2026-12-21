@@ -16,8 +16,8 @@ const scene=document.querySelector('.visual');if(scene&&matchMedia('(hover: hove
 // Motion controls are opt-in to movement and respect system preferences.
 const motionButton = document.getElementById('motion-toggle');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-function setMotion(paused) { document.body.classList.toggle('motion-paused', paused); motionButton.setAttribute('aria-pressed', String(paused)); motionButton.textContent = paused ? 'Resume motion' : 'Pause motion'; }
-function syncMotionPreference() { motionButton.disabled = reducedMotion.matches; setMotion(reducedMotion.matches); if (reducedMotion.matches) motionButton.textContent = 'Motion reduced'; }
+function setMotion(paused) { document.body.classList.toggle('motion-paused', paused); motionButton.setAttribute('aria-pressed', String(paused)); motionButton.textContent = paused ? 'Resume motion' : 'Pause motion'; motionButton.title = motionButton.textContent; motionButton.setAttribute('aria-label', motionButton.textContent); }
+function syncMotionPreference() { motionButton.disabled = reducedMotion.matches; setMotion(reducedMotion.matches); if (reducedMotion.matches) { motionButton.textContent = 'Motion reduced'; motionButton.title = motionButton.textContent; motionButton.setAttribute('aria-label', motionButton.textContent); } }
 syncMotionPreference();
 motionButton.addEventListener('click', () => setMotion(!document.body.classList.contains('motion-paused')));
 reducedMotion.addEventListener('change', syncMotionPreference);
