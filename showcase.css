@@ -1,0 +1,181 @@
+/* Readable 3D scenes: depth on larger screens, clear front views on mobile. */
+[data-depth-preview]{--depth-rx:0deg;--depth-ry:0deg;position:relative;perspective:1200px}
+.depth-stage{position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1);backface-visibility:hidden}
+.preview-window{border:1px solid #b7e9e847;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#234253,#102537);box-shadow:inset 0 1px #ffffff38,0 16px 28px #020b1940}
+.preview-window-bar{height:33px;display:flex;align-items:center;gap:5px;padding:0 13px;border-bottom:1px solid #b7e9e822;background:#d7f6ff06;font-size:9px;letter-spacing:.07em;color:#a8c4d2}
+.preview-window-bar>i{width:5px;height:5px;border-radius:50%;background:#a3cbd066}
+.preview-window-bar>span{margin-left:7px}
+.preview-window-body{padding:20px}
+.preview-plinth{position:absolute;left:8%;right:8%;bottom:33px;height:30px;pointer-events:none;background:radial-gradient(ellipse,#020a1b90,transparent 70%);filter:blur(5px)}
+.liquid-edition .catalog-product-preview{
+  min-height:350px;padding:20px 25px 17px;isolation:isolate;overflow:clip;
+  background:radial-gradient(ellipse at 30% 20%,#8ce8ed12,transparent 65%),#102133;
+}
+.catalog-product-preview::before,.studio-preview::before{
+  content:'';position:absolute;left:14%;right:9%;top:15%;bottom:17%;pointer-events:none;
+  border:1px solid #b7e9e829;border-radius:18px;background:linear-gradient(135deg,#b7e9e809,transparent);
+  transform:rotate(-7deg) translate(-12px,9px);box-shadow:inset 0 1px #ffffff14;
+}
+.liquid-edition .catalog-product-preview .preview-window{transform:rotateX(calc(7deg + var(--depth-rx))) rotateY(calc(-9deg + var(--depth-ry))) rotateZ(-2deg)}
+.liquid-edition .preview-agentpilot .preview-window{transform:rotateX(calc(7deg + var(--depth-rx))) rotateY(calc(9deg + var(--depth-ry))) rotateZ(2deg)}
+.liquid-edition .catalog-product-preview .preview-heading{font-size:14px;gap:10px}
+.liquid-edition .catalog-product-preview .preview-heading img{width:28px;height:28px}
+.liquid-edition .catalog-product-preview .workbench-flow{padding-top:17px}
+.liquid-edition .catalog-product-preview .flow-brief,.liquid-edition .catalog-product-preview .flow-output{font-size:13px;padding:9px 10px}
+.liquid-edition .catalog-product-preview .flow-team span{font-size:12px;padding:10px 5px}
+.liquid-edition .catalog-product-preview .pilot-action-preview{margin-top:17px;box-shadow:inset 0 1px #ffffff13,0 5px 0 #020b1938}
+.liquid-edition .catalog-product-preview .pilot-action-preview strong{font-size:18px}
+.liquid-edition .catalog-product-preview figcaption{position:relative;z-index:1;margin-top:17px;font-size:11px;line-height:1.5;color:#a1bdcc}
+@media(min-width:769px){.liquid-edition .catalog-product-preview{height:380px;min-height:380px;display:flex;flex-direction:column;justify-content:space-between}.catalog-product-preview .preview-window{flex-shrink:0}}
+.liquid-edition .product-copy{position:relative;z-index:1}
+.liquid-edition .product-actions{row-gap:15px;flex-wrap:wrap}
+.product-studio-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.5;color:#c5f1ed;border-bottom:1px solid #b7e9e84d;padding-bottom:3px}
+.product-studio-link::after{content:'↗';font-size:13px}
+.liquid-edition .product-card:focus-within{border-color:#b7e9e86b}
+
+/* Real screenshots keep their aspect ratio and open as full-size assets. */
+.liquid-edition .catalog-project-preview{perspective:1200px;isolation:isolate;overflow:clip}
+.liquid-edition .catalog-project-preview::before{
+  content:'';position:absolute;inset:15% 12% 17%;border:1px solid #b7e9e829;border-radius:24px;
+  background:linear-gradient(140deg,#b7e9e809,transparent);transform:rotate(-7deg);pointer-events:none;
+}
+.liquid-edition .catalog-project-preview>a{overflow:visible;background:transparent;transform-style:preserve-3d}
+.liquid-edition .catalog-project-preview img{
+  position:relative;width:auto;max-width:100%;height:100%;max-height:100%;object-fit:contain;
+  border:6px solid #304c60;border-radius:15px;background:#132638;
+  box-shadow:inset 0 1px #ffffff33,5px 7px 0 #0a1626,6px 8px 0 #a3dfe730,0 18px 30px #02091866;
+  transform:rotateX(calc(5deg + var(--depth-rx))) rotateY(calc(-10deg + var(--depth-ry))) rotateZ(-2deg);
+  transition:transform .65s cubic-bezier(.2,.8,.2,1);
+}
+.liquid-edition .portrait-preview img{border-width:7px;border-radius:24px}
+.portfolio.clarity.edition .project-card .catalog-project-preview.portrait-preview{height:420px}
+.liquid-edition .filterbar .filter{min-height:42px;padding:10px 13px;border-radius:9px;border:1px solid #b7e9e82b;background:#b7e9e804;color:#b7cdda}
+.liquid-edition .filterbar .filter[aria-pressed=true]{background:#b7e9e8;color:#142d3b;border-color:#b7e9e8}
+.liquid-edition .catalog-project-preview figcaption{position:relative;z-index:1}
+.liquid-edition .catalog-project-preview .full-preview-label{right:0;bottom:0;z-index:2;background:#102133f2;border-color:#b7e9e84d}
+.liquid-edition .lab-preview{perspective:1200px;isolation:isolate}
+.liquid-edition .lab-preview>a{
+  transform:rotateX(calc(3deg + var(--depth-rx))) rotateY(calc(-4deg + var(--depth-ry)));
+  box-shadow:5px 7px 0 #0a1626,6px 8px 0 #a3dfe72b,0 20px 35px #020b194d;
+  border-color:#b7e9e840;border-radius:12px;transition:transform .65s cubic-bezier(.2,.8,.2,1);
+}
+.liquid-edition .lab-preview>a:hover{transform:rotateX(var(--depth-rx)) rotateY(var(--depth-ry))}
+.liquid-edition .lab-browser-top{background:#20384a;border-bottom:1px solid #b7e9e829;color:#b5d0da}
+.liquid-edition .catalog-tool-preview{perspective:1100px;overflow:clip}
+.liquid-edition .catalog-tool-preview>:is(.retrieval-example,.endpoint-steps,.redaction-example){
+  transform:rotateX(calc(3deg + var(--depth-rx))) rotateY(calc(-5deg + var(--depth-ry)));
+  transition:transform .65s cubic-bezier(.2,.8,.2,1);
+}
+.liquid-edition .retrieval-result,.liquid-edition .document-stack,.liquid-edition .endpoint-steps>span{box-shadow:inset 0 1px #ffffff18,4px 5px 0 #08182b66,0 12px 24px #020b1926}
+
+/* Sculptures sit in a light field; type and calls to action remain in front. */
+.showcase-hero .cinema-figure::after{
+  content:'';position:absolute;left:21%;right:12%;bottom:43px;height:24px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse,#8edee833,transparent 70%);filter:blur(7px);
+}
+.showcase-hero .cinema-figure{perspective:1300px}
+.showcase-hero .cinema-figure figcaption{color:#adc6d3}
+.showcase-hero .floating-card{border-radius:14px;box-shadow:inset 0 1px #ffffff32,5px 7px 0 #06132266,0 20px 40px #020b1938}
+.liquid-edition.family-guide .orbital{transform-style:preserve-3d;isolation:isolate}
+.hero-depth-plate{position:absolute;left:50%;top:50%;width:230px;height:230px;border:1px solid #b7e9e826;border-radius:28px;background:linear-gradient(140deg,#b7e9e80a,#132b3d33);box-shadow:inset 0 1px #ffffff1c;pointer-events:none;transform:translate(-50%,-50%) rotateX(12deg) rotateY(-20deg) rotateZ(-14deg) translateZ(-40px)}
+.hero-depth-plate:nth-of-type(2){transform:translate(-50%,-50%) rotateX(12deg) rotateY(-20deg) rotateZ(-14deg) translate3d(-20px,22px,-75px);opacity:.55}
+.liquid-edition.family-guide .orbital .core{transform:rotateX(calc(12deg + var(--depth-rx))) rotateY(calc(-15deg + var(--depth-ry))) rotateZ(-6deg);box-shadow:inset 0 1px #ffffff4d,7px 9px 0 #102133,8px 10px 0 #b7e9e830,0 30px 55px #020b1966;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.liquid-edition.family-guide .orbital .satellite{border-radius:12px;box-shadow:inset 0 1px #ffffff2b,4px 5px 0 #0a172666,0 14px 25px #020b1940}
+.liquid-edition.family-pilot .hero .visual{perspective:1400px}
+.liquid-edition.family-pilot .hero .window{animation:none;transform:rotateX(var(--tilt-x,4deg)) rotateY(var(--tilt-y,-7deg)) rotateZ(-2deg);box-shadow:inset 0 1px #ffffff40,8px 11px 0 #0a1726,9px 12px 0 #b7e9e82b,0 35px 65px #020b1966;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.liquid-edition.family-pilot .hero .floating-note{border-radius:12px;box-shadow:inset 0 1px #ffffff2b,0 18px 35px #020b1955}
+.workspace-symbol{float:right;position:relative;display:grid;place-items:center;width:64px;height:64px;margin:0 0 16px 16px;border:1px solid #b7e9e85c;border-radius:20px;background:linear-gradient(145deg,#3b6273,#173247);box-shadow:inset 0 2px #ffffff40,5px 7px 0 #0a1726,0 15px 30px #020b1938;transform:rotateX(10deg) rotateY(-16deg) rotateZ(-6deg);color:#c5f1ed;font-size:35px}
+.workspace-symbol::after{content:'';position:absolute;inset:-7px;border:1px solid #b7e9e826;border-radius:25px;transform:translateZ(-15px)}
+
+/* The Studio is a local-companion editor, presented as part of the same family. */
+.family-studio .family-header .brand{display:flex;align-items:center;gap:10px;color:#edf4f8;text-decoration:none;font-size:18px;line-height:1.2}
+.family-studio .family-header .brand .mark{font-size:27px;margin:0;color:#b7e9e8}
+.family-studio .family-header .brand strong{font-size:18px;font-weight:700}
+.family-studio .family-header a{text-decoration:none}
+.family-studio .family-header :is(.motion-toggle,.family-menu-toggle){color:#d8edf3;background:#ffffff03;border:1px solid #b7e9e838;box-shadow:inset 0 1px #ffffff16}
+.family-studio main{width:calc(100% - 112px);max-width:1320px;margin:auto;padding:0}
+.family-studio .intro{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:55px;padding:54px 0 48px}
+.family-studio .intro h1{font-size:clamp(48px,5.5vw,76px);line-height:1.04;letter-spacing:-.06em;margin:20px 0 24px}
+.family-studio .intro p:not(.eyebrow){color:#b0c3d1;font-size:16px;line-height:1.8;max-width:500px}
+.intro-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.family-studio .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:12px 17px;text-decoration:none;font-size:13px;font-weight:700}
+.family-studio .button.outline{border:1px solid #b7e9e840;color:#d4eaf0;background:#b7e9e803}
+.studio-preview{position:relative;isolation:isolate;perspective:1200px;padding:30px 20px 18px;margin:0;min-width:0}
+.studio-preview .preview-window{transform:rotateX(calc(9deg + var(--depth-rx))) rotateY(calc(-12deg + var(--depth-ry))) rotateZ(-3deg)}
+.studio-model-body{padding:25px;display:grid;gap:17px}
+.studio-model-brief,.studio-model-output{padding:13px 15px;border:1px solid #b7e9e833;border-radius:10px;background:#b7e9e807;color:#d0e8ef;font-size:14px;text-align:center}
+.studio-model-roles{display:flex;align-items:center;gap:8px}
+.studio-model-roles>span{flex:1;padding:18px 5px;text-align:center;border:1px solid #b7e9e84d;border-radius:11px;background:linear-gradient(140deg,#b7e9e812,#b7e9e804);box-shadow:inset 0 1px #ffffff18,0 7px 0 #0b1c2d;color:#c5f1ed;font-size:12px}
+.studio-model-roles>i{height:1px;width:12px;flex-shrink:0;background:#b7e9e866}
+.studio-preview figcaption{position:relative;margin-top:20px;color:#93afc2;font-size:11px;text-align:center}
+.family-studio :is(.panel,.role){background:linear-gradient(140deg,#b7e9e809,transparent),#142536;border-color:#b7e9e829;box-shadow:inset 0 1px #ffffff18,0 15px 35px #020b1926}
+.family-studio :is(.badge,.tag,.map-node){background:#b7e9e809;border-color:#b7e9e833;color:#b7e9e8}
+.family-studio .map-node strong,.family-studio label,.family-studio .connections legend{color:#d9eaf1}
+.family-studio .map-node span,.family-studio .hint{color:#a5bdcd}
+.family-studio :is(input,textarea,select,pre){background:#0d1c2b;color:#e0edf3;border-color:#a3ced138}
+.family-studio button{background:linear-gradient(135deg,#c5f1ed,#a3dfe7);color:#142d3b;border:1px solid #b7e9e84d}
+.family-studio button.secondary{background:#b7e9e807;color:#cfe7ed;border-color:#b7e9e838}
+.family-studio button.text-button{background:transparent;color:#bad7e2}
+.family-studio :is(input,textarea,select,button,a):focus-visible{outline:2px solid #b7e9e8;outline-offset:3px}
+.family-studio .panel-sub,.family-studio .connections{border-color:#b7e9e829}
+.family-studio .section-head .icon,.family-studio .number,.family-studio a{color:#b7e9e8}
+.family-studio [hidden]{display:none!important}
+.family-studio .layout{scroll-margin-top:110px}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .depth-in-view .flow-connector{animation:depth-flow 3.6s ease-in-out infinite}
+  .depth-in-view .flow-connector:nth-of-type(4){animation-delay:.6s}
+  .depth-in-view .studio-model-roles>span{animation:depth-role 7s ease-in-out infinite}
+  .depth-in-view .studio-model-roles>span:nth-of-type(2){animation-delay:.35s}
+  .depth-in-view .studio-model-roles>span:nth-of-type(3){animation-delay:.7s}
+}
+@keyframes depth-flow{0%,100%{opacity:.45}45%{opacity:1;box-shadow:0 0 8px #b7e9e855}}
+@keyframes depth-role{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@media(max-width:1000px){.family-studio main{width:calc(100% - 40px)}.family-studio .intro{gap:25px}.family-studio .intro h1{font-size:56px}.studio-model-body{padding:18px}.family-studio .intro{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  .liquid-edition .catalog-product-preview{min-height:330px;padding:19px 21px 16px}
+  .liquid-edition .catalog-product-preview .preview-window{transform:rotateX(3deg) rotateY(-3deg) rotateZ(-1deg)}
+  .liquid-edition .preview-agentpilot .preview-window{transform:rotateX(3deg) rotateY(3deg) rotateZ(1deg)}
+  .liquid-edition .catalog-project-preview img{transform:rotateX(2deg) rotateY(-4deg) rotateZ(-1deg);box-shadow:3px 5px 0 #0a1626,4px 6px 0 #a3dfe72b,0 14px 24px #02091855}
+  .portfolio.clarity.edition .project-card .catalog-project-preview.portrait-preview{height:360px}
+  .liquid-edition .lab-preview>a,.liquid-edition .lab-preview>a:hover{transform:none}
+  .liquid-edition .catalog-tool-preview>:is(.retrieval-example,.endpoint-steps,.redaction-example){transform:none}
+  .liquid-edition.family-guide .orbital .core{transform:rotateX(7deg) rotateY(-8deg) rotateZ(-4deg)}
+  .hero-depth-plate{width:190px;height:190px}
+  .liquid-edition.family-pilot .hero .window{transform:rotateX(3deg) rotateY(-4deg) rotateZ(-1deg)}
+  .workspace-symbol{width:52px;height:52px;font-size:29px;border-radius:16px}
+  .family-studio main{width:calc(100% - 32px)}
+  .family-studio .intro{grid-template-columns:1fr;padding:34px 0 28px;gap:20px}
+  .family-studio .intro h1{font-size:clamp(43px,11vw,64px)}
+  .family-studio .intro p:not(.eyebrow){font-size:15px}
+  .studio-preview{max-width:490px;width:100%;margin:auto;padding:15px 15px 12px}
+  .studio-preview .preview-window{transform:rotateX(3deg) rotateY(-4deg) rotateZ(-1deg)}
+  .studio-model-body{padding:18px;gap:14px}
+  .family-studio .layout{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:420px){
+  .liquid-edition .catalog-product-preview{margin-inline:14px;padding:15px 13px;min-height:322px}
+  .preview-window-body{padding:16px 13px}
+  .liquid-edition .catalog-product-preview .preview-heading{font-size:12px;gap:8px}
+  .liquid-edition .catalog-product-preview .preview-heading img{width:25px;height:25px}
+  .liquid-edition .catalog-product-preview .flow-brief,.liquid-edition .catalog-product-preview .flow-output{font-size:12px;padding:8px 6px}
+  .liquid-edition .catalog-product-preview .flow-team{gap:6px}
+  .liquid-edition .catalog-product-preview .flow-team span{font-size:11px}
+  .liquid-edition .catalog-product-preview .pilot-action-preview{padding:13px}
+  .liquid-edition .catalog-product-preview .pilot-action-preview strong{font-size:16px}
+  .preview-window-bar{font-size:8px;padding-inline:10px}
+  .product-studio-link{font-size:12px}
+  .studio-model-body{padding:16px 12px}
+  .studio-model-roles{gap:5px}
+  .studio-model-roles>i{width:7px}
+  .studio-model-roles>span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-depth-preview] *{animation:none!important;transition:none!important}
+  .liquid-edition .catalog-project-preview img,.liquid-edition .lab-preview>a,.liquid-edition.family-pilot .hero .window{transition:none}
+  .liquid-edition.family-pilot .hero .window{transform:rotateX(3deg) rotateY(-4deg) rotateZ(-1deg)}
+}
+.liquid-edition.family-pilot.motion-paused .hero .window,.liquid-edition.family-pilot[data-motion=paused] .hero .window{transform:rotateX(3deg) rotateY(-4deg) rotateZ(-1deg);transition:none}
+:is(.motion-paused,.family-quiet,.family-page-hidden,.overlay-open,[data-motion=paused]) [data-depth-preview] *,
+:is(.motion-paused,.family-quiet,.family-page-hidden,.overlay-open,[data-motion=paused]) [data-depth-preview] *::before,
+:is(.motion-paused,.family-quiet,.family-page-hidden,.overlay-open,[data-motion=paused]) [data-depth-preview] *::after{animation-play-state:paused!important;transition:none!important}
