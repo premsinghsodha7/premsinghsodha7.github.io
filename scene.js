@@ -162,8 +162,8 @@ try {
   const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x9cc6df, size: .012, transparent: true, opacity: .48 })); scene.add(stars);
   // Personal opening: a silver-blue sculpture, distinct from the portfolio's model field.
   const identitySculpture = new THREE.Group(); scene.add(identitySculpture);
-  const brass = new THREE.MeshStandardMaterial({color:0x83bcc9,metalness:.86,roughness:.26});
-  const champagne = new THREE.MeshStandardMaterial({color:0xc1edea,metalness:.75,roughness:.24});
+  const brass = new THREE.MeshPhysicalMaterial({color:0x83bcc9,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.18});
+  const champagne = new THREE.MeshPhysicalMaterial({color:0xc1edea,metalness:.85,roughness:.19,clearcoat:1,clearcoatRoughness:.18});
   const identityStone = new THREE.Mesh(new THREE.IcosahedronGeometry(.98,3),new THREE.MeshPhysicalMaterial({color:0x162937,metalness:.62,roughness:.3,clearcoat:1}));
   identitySculpture.add(identityStone);
   const identityBands = [];
@@ -179,7 +179,7 @@ try {
   const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.52, 0), new THREE.MeshStandardMaterial({ color: 0xb7e9e8, metalness: .65, roughness: .22 })); contact.add(core);
   const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 0), new THREE.MeshBasicMaterial({ color: 0x9acdd9, wireframe: true, transparent: true, opacity: .32 })); contact.add(wire);
   let viewWidth = 1, viewHeight = 1, active = null, boundsDirty = true;
-  let mouseX = 0, mouseY = 0, spin = 0, separation = 1, last = 0, frame = 0;
+  let aimX = 0, aimY = 0, mouseX = 0, mouseY = 0, spin = 0, separation = 1, last = 0, frame = 0;
   const mobileFrames = matchMedia('(max-width: 767px), (pointer: coarse)');
   function resize() {
     viewWidth = innerWidth; viewHeight = innerHeight;
@@ -205,7 +205,11 @@ try {
     renderer.setScissorTest(false); renderer.clear();
     if (!active) { body.dataset.worldStage = 'rest'; return; }
     const delta = Math.min((time - last) / 1000 || 0, .05); last = time;
-    if (!paused && !overlayPaused) spin += delta;
+    if (!paused && !overlayPaused) {
+      spin += delta;
+      const ease = 1 - Math.exp(-delta * 8);
+      mouseX += (aimX - mouseX) * ease; mouseY += (aimY - mouseY) * ease;
+    }
     const box = active.box; const layers = active.stage === 'layers'; const orbit = active.stage === 'orbit'; const intelligence = active.stage === 'intelligence'; const identity = active.stage === 'identity'; const hero = active.stage === 'hero'; const showNeural = intelligence || hero;
     body.dataset.worldStage = active.stage;
     device.visible = !orbit && !identity; satellites.visible = false; haloGroup.visible = !orbit && !identity; contact.visible = orbit; identitySculpture.visible = identity;
@@ -214,7 +218,7 @@ try {
     const desiredTexture = intelligence ? brandTexture : (portfolioTexture || brandTexture);
     if (screenMaterial.map !== desiredTexture) { screenMaterial.map = desiredTexture; screenMaterial.needsUpdate = true; }
     const targetSeparation = layers && exploded ? 1 : hero ? .12 : 0;
-    separation = paused || reduced.matches ? targetSeparation : separation + (targetSeparation - separation) * .085;
+    separation = paused || reduced.matches ? targetSeparation : separation + (targetSeparation - separation) * (1 - Math.exp(-delta * 5.3));
     board.position.z = .03 + separation * .48;
     front.position.z = .14 + separation * 1.12;
     glass.position.z = .2 + separation * 1.62; glass.visible = layers;
@@ -233,7 +237,7 @@ try {
     nodeMaterial.color.copy(neuralColor); nodeMaterial.emissive.copy(neuralColor).multiplyScalar(.4);
     networkMaterial.color.copy(neuralColor); filamentMaterial.color.copy(neuralColor); glowMaterial.color.copy(neuralColor); signalMaterial.color.copy(neuralColor);
     const targetMorphology = intelligence && phase === 2 ? 1 : 0;
-    morphology = paused || reduced.matches ? targetMorphology : morphology + (targetMorphology - morphology) * .08;
+    morphology = paused || reduced.matches ? targetMorphology : morphology + (targetMorphology - morphology) * (1 - Math.exp(-delta * 5));
     neuralNodes.forEach((node, i) => {
       predictionPoint.set((i / 43 - .5) * 2.6, Math.sin(i * .16) * .45 + i * .018 - .38, Math.cos(i * .14) * .4);
       node.position.copy(nodePoints[i]).lerp(predictionPoint, morphology);
@@ -274,9 +278,9 @@ try {
     anchor.element.addEventListener('pointermove', event => {
       if (paused || reduced.matches || event.pointerType === 'touch') return;
       const box = anchor.element.getBoundingClientRect();
-      mouseX = (event.clientX - box.left) / box.width - .5; mouseY = (event.clientY - box.top) / box.height - .5; schedule();
+      aimX = (event.clientX - box.left) / box.width - .5; aimY = (event.clientY - box.top) / box.height - .5; schedule();
     }, { passive: true });
-    anchor.element.addEventListener('pointerleave', () => { mouseX = mouseY = 0; schedule(); });
+    anchor.element.addEventListener('pointerleave', () => { aimX = aimY = 0; schedule(); });
   });
   function layoutChanged() { boundsDirty = true; schedule(); }
   addEventListener('scroll', layoutChanged, { passive: true });
