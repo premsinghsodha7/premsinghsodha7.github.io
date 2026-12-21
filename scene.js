@@ -20,14 +20,14 @@ try {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, .1, 70);
   camera.position.set(0, 0, 8.2);
-  scene.add(new THREE.HemisphereLight(0xd9eed0, 0x15261b, 3.2));
+  scene.add(new THREE.HemisphereLight(0xdceef4, 0x142337, 3.2));
   const key = new THREE.DirectionalLight(0xffffff, 4.4); key.position.set(-3, 5, 5); scene.add(key);
-  const rim = new THREE.PointLight(0xe8b074, 55, 18, 2); rim.position.set(3, 1, 2); scene.add(rim);
-  const edge = new THREE.PointLight(0xb4e3bb, 45, 18, 2); edge.position.set(-3, -1, 2); scene.add(edge);
-  const metal = new THREE.MeshStandardMaterial({ color: 0x7f947d, metalness: .8, roughness: .29 });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x17271e, metalness: .55, roughness: .37 });
-  const circuitMaterial = new THREE.MeshStandardMaterial({ color: 0x27513b, metalness: .35, roughness: .5 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc7d999, metalness: .7, roughness: .35, emissive: 0x5a6b2d, emissiveIntensity: .15 });
+  const rim = new THREE.PointLight(0x86d6e8, 55, 18, 2); rim.position.set(3, 1, 2); scene.add(rim);
+  const edge = new THREE.PointLight(0xb7e9e8, 45, 18, 2); edge.position.set(-3, -1, 2); scene.add(edge);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x819bad, metalness: .8, roughness: .29 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x162938, metalness: .55, roughness: .37 });
+  const circuitMaterial = new THREE.MeshStandardMaterial({ color: 0x244955, metalness: .35, roughness: .5 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xb4e6df, metalness: .7, roughness: .35, emissive: 0x2e626b, emissiveIntensity: .15 });
   function rounded(w, h, radius) {
     const s = new THREE.Shape();
     s.moveTo(-w / 2 + radius, -h / 2); s.lineTo(w / 2 - radius, -h / 2);
@@ -47,7 +47,7 @@ try {
   const board = new THREE.Group(); board.add(plate(1.64, 3.52, .035, circuitMaterial)); device.add(board);
   const chip = new THREE.Mesh(new THREE.BoxGeometry(.63, .63, .06), darkMetal); chip.position.set(0, .15, .05); board.add(chip);
   const chipTop = new THREE.Mesh(new THREE.BoxGeometry(.46, .46, .015), gold); chipTop.position.set(0, .15, .09); board.add(chipTop);
-  const traceMaterial = new THREE.LineBasicMaterial({ color: 0x99ba79, transparent: true, opacity: .55 });
+  const traceMaterial = new THREE.LineBasicMaterial({ color: 0x83bdc9, transparent: true, opacity: .55 });
   for (let i = 0; i < 8; i++) {
     const y = -1.3 + i * .35;
     const points = [new THREE.Vector3(-.74, y, .06), new THREE.Vector3(-.44, y, .06), new THREE.Vector3(-.3, y + .16, .06), new THREE.Vector3(.65, y + .16, .06)];
@@ -88,8 +88,8 @@ try {
     });
   }
   const notch = new THREE.Mesh(new THREE.CapsuleGeometry(.027, .33, 3, 8), darkMetal); notch.rotation.z = Math.PI / 2; notch.position.set(0, 1.73, .09); front.add(notch);
-  const glass = plate(1.75, 3.78, .012, new THREE.MeshPhysicalMaterial({ color: 0xc8e5c0, metalness: .1, roughness: .15, transparent: true, opacity: .13, depthWrite: false }), .2); device.add(glass);
-  const edgeStrip = new THREE.Mesh(new THREE.BoxGeometry(.015, 2.65, .025), new THREE.MeshStandardMaterial({ color: 0xd0e5a2, emissive: 0x85a356, emissiveIntensity: .8, metalness: .55, roughness: .25 })); edgeStrip.position.set(-.947, 0, .03); device.add(edgeStrip);
+  const glass = plate(1.75, 3.78, .012, new THREE.MeshPhysicalMaterial({ color: 0xc8e9ef, metalness: .1, roughness: .15, transparent: true, opacity: .13, depthWrite: false }), .2); device.add(glass);
+  const edgeStrip = new THREE.Mesh(new THREE.BoxGeometry(.015, 2.65, .025), new THREE.MeshStandardMaterial({ color: 0xb7e9e8, emissive: 0x75a8b9, emissiveIntensity: .8, metalness: .55, roughness: .25 })); edgeStrip.position.set(-.947, 0, .03); device.add(edgeStrip);
   // Floating rounded surfaces supply real parallax behind the main device.
   const satellites = new THREE.Group(); scene.add(satellites);
   for (let i = 0; i < 3; i++) {
@@ -103,7 +103,7 @@ try {
   }
   const haloGroup = new THREE.Group(); scene.add(haloGroup);
   for (let i = 0; i < 2; i++) {
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.45 + i * .2, .009, 6, 140), new THREE.MeshBasicMaterial({ color: 0x9ab977, transparent: true, opacity: .2 - i * .05 }));
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.45 + i * .2, .009, 6, 140), new THREE.MeshBasicMaterial({ color: 0x8cbcc9, transparent: true, opacity: .2 - i * .05 }));
     halo.rotation.set(.7 + i * .3, .45, -.35); halo.position.z = -.9; haloGroup.add(halo);
   }
   // Original conceptual intelligence field. These particles do not represent live model traffic.
@@ -160,11 +160,11 @@ try {
   for (let i = 0; i < 110; i++) starPositions.push(Math.sin(i * 13.37) * 3.8, Math.cos(i * 7.23) * 2.8, -1.5 - (i % 11) * .22);
   const starGeometry = new THREE.BufferGeometry(); starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
   const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x9cc6df, size: .012, transparent: true, opacity: .48 })); scene.add(stars);
-  // Personal opening: a brass sculpture, distinct from the portfolio's model field.
+  // Personal opening: a silver-blue sculpture, distinct from the portfolio's model field.
   const identitySculpture = new THREE.Group(); scene.add(identitySculpture);
-  const brass = new THREE.MeshStandardMaterial({color:0xc49459,metalness:.86,roughness:.26});
-  const champagne = new THREE.MeshStandardMaterial({color:0xe9c78e,metalness:.75,roughness:.24});
-  const identityStone = new THREE.Mesh(new THREE.IcosahedronGeometry(.98,3),new THREE.MeshPhysicalMaterial({color:0x36251c,metalness:.62,roughness:.3,clearcoat:1}));
+  const brass = new THREE.MeshStandardMaterial({color:0x83bcc9,metalness:.86,roughness:.26});
+  const champagne = new THREE.MeshStandardMaterial({color:0xc1edea,metalness:.75,roughness:.24});
+  const identityStone = new THREE.Mesh(new THREE.IcosahedronGeometry(.98,3),new THREE.MeshPhysicalMaterial({color:0x162937,metalness:.62,roughness:.3,clearcoat:1}));
   identitySculpture.add(identityStone);
   const identityBands = [];
   for(let i=0;i<3;i++){
@@ -172,12 +172,12 @@ try {
     band.rotation.set(.62+i*.8,.18+i*.7,-.35+i*.45);
     identitySculpture.add(band);identityBands.push(band);
   }
-  const identityRing = new THREE.Mesh(new THREE.TorusGeometry(2.05,.007,6,120),new THREE.MeshBasicMaterial({color:0xe4b882,transparent:true,opacity:.2}));
+  const identityRing = new THREE.Mesh(new THREE.TorusGeometry(2.05,.007,6,120),new THREE.MeshBasicMaterial({color:0x85cada,transparent:true,opacity:.2}));
   identityRing.rotation.set(.8,.5,-.3);identitySculpture.add(identityRing);
   const contact = new THREE.Group(); scene.add(contact);
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, .085, 170, 12, 2, 3), metal); contact.add(knot);
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.52, 0), new THREE.MeshStandardMaterial({ color: 0xcce6a8, metalness: .65, roughness: .22 })); contact.add(core);
-  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 0), new THREE.MeshBasicMaterial({ color: 0xb9d99b, wireframe: true, transparent: true, opacity: .32 })); contact.add(wire);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.52, 0), new THREE.MeshStandardMaterial({ color: 0xb7e9e8, metalness: .65, roughness: .22 })); contact.add(core);
+  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 0), new THREE.MeshBasicMaterial({ color: 0x9acdd9, wireframe: true, transparent: true, opacity: .32 })); contact.add(wire);
   let viewWidth = 1, viewHeight = 1, active = null, boundsDirty = true;
   let mouseX = 0, mouseY = 0, spin = 0, separation = 1, last = 0, frame = 0;
   const mobileFrames = matchMedia('(max-width: 767px), (pointer: coarse)');
@@ -228,8 +228,8 @@ try {
     device.rotation.set(layers ? -.22 : -.08 + mouseY * .05 + (hero ? heroTravel*.04 : 0), (layers ? -.82 : -.38) + mouseX * .16 + Math.sin(t * .22) * .045, layers ? -.19 : .12);
     device.scale.setScalar(layers ? .85 : intelligence ? .76 : 1);
     const phase = aiStep === 'response' ? 1 : aiStep === 'prediction' ? 2 : aiStep === 'review' ? 3 : 0;
-    const phaseColors = [0x8bdced, 0xb5a5f5, 0x9bdfbd, 0xe2c18e];
-    neuralColor.setHex(identity ? 0xf3bc8d : phaseColors[phase]);
+    const phaseColors = [0x8bdced, 0xb5a5f5, 0x9bdfbd, 0xa0d0e0];
+    neuralColor.setHex(identity ? 0xade8e8 : phaseColors[phase]);
     nodeMaterial.color.copy(neuralColor); nodeMaterial.emissive.copy(neuralColor).multiplyScalar(.4);
     networkMaterial.color.copy(neuralColor); filamentMaterial.color.copy(neuralColor); glowMaterial.color.copy(neuralColor); signalMaterial.color.copy(neuralColor);
     const targetMorphology = intelligence && phase === 2 ? 1 : 0;
