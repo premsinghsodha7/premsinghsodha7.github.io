@@ -1,0 +1,145 @@
+import {bridgeUrl} from './config.mjs';
+import {planWorkflow} from './src/workflows.mjs';
+import {assessComplexity} from './src/routing.mjs';
+
+const $ = id => document.getElementById(id);
+// Session-only state. No browser storage, cookies, or durable backend state.
+const connections = new Map();
+let agents = [], active = null, sessionEpoch = 0;
+const pendingConnections = new Set();
+const templates = {
+  blank:{name:'', instructions:'', skills:''},
+  planner:{name:'Planner',instructions:'Break the task into a clear plan and identify assumptions.',skills:'Sequence steps and highlight dependencies.'},
+  reviewer:{name:'Reviewer',instructions:'Review selected inputs against the task and identify gaps.',skills:'Explain uncertainty and give actionable feedback.'},
+  writer:{name:'Writer',instructions:'Prepare a clear response using the selected inputs.',skills:'Be concise and preserve important caveats.'},
+};
+const message = (id, text) => { $(id).textContent = text; };
+if (!bridgeUrl) { $('connect').disabled = true; message('connect-status', 'Preview only: the hosted bridge is not configured.'); }
+const option = (value, label) => { const item = document.createElement('option'); item.value=value; item.textContent=label; return item; };
+function bridge(path, key, data, signal) {
+  const secure = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(bridgeUrl);
+  const localTest = bridgeUrl === location.origin && location.hostname === '127.0.0.1' && location.protocol === 'http:';
+  if (!bridgeUrl || (!secure && !localTest)) throw Error('The hosted bridge is not configured in this preview.');
+  return fetch(bridgeUrl + path, {method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Provider-Key':key},body:JSON.stringify(data),signal}).then(async response => {
+    const result = await response.json();
+    if (!response.ok) throw Error(typeof result.error === 'string' ? result.error : 'Bridge request failed.');
+    return result;
+  });
+}
+function renderConnections() {
+  const list = $('connections-list'); list.replaceChildren();
+  for (const [id, connection] of connections) {
+    const card=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small'), remove=document.createElement('button');
+    card.className='card'; title.textContent=connection.name; detail.textContent=`${connection.provider} · ${connection.models.length} models${connection.partial?' · partial list':''}`;
+    remove.className='secondary'; remove.textContent='Disconnect'; remove.onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Connection removed; in-flight outcome may be unknown.');}connections.delete(id); for(const agent of agents){if(agent.connectionId===id){agent.connectionId='';agent.model='';}} renderConnections();renderAgents();};
+    card.append(title,detail,remove); list.append(card);
+  }
+  for (const id of ['standard-tier','complex-tier']) {
+    const select=$(id), previous=select.value; select.replaceChildren(option('', 'Not configured'));
+    for (const [connectionId, connection] of connections) for (const model of connection.models) select.append(option(JSON.stringify([connectionId,model]),`${connection.name} · ${model}`));
+    select.value=[...select.options].some(item=>item.value===previous)?previous:'';
+  }
+}
+$('connect').onclick=async()=>{
+  const provider=$('provider').value, region=$('region').value, key=$('provider-key').value, name=$('connection-name').value.trim() || provider;
+  $('provider-key').value='';
+  if(!key){message('connect-status','Enter a provider key.');return;}
+  const epoch=sessionEpoch, controller=new AbortController(); pendingConnections.add(controller);
+  $('connect').disabled=true; message('connect-status','Contacting provider through the bridge…');
+  try {
+    const result=await bridge('/api/models',key,{provider,region},controller.signal);
+    if(epoch!==sessionEpoch) return;
+    if(!Array.isArray(result.models) || !result.models.every(item=>typeof item==='string')) throw Error('Invalid model list.');
+    connections.set(crypto.randomUUID(),{provider,region,key,name,models:result.models,partial:!!result.partial});
+    $('connection-name').value=''; renderConnections(); renderAgents();
+    message('connect-status',`${name} connected for this tab. Select compatible models before running.`);
+  } catch(error){if(epoch===sessionEpoch) message('connect-status',error.message || 'Connection failed.');}
+  finally{pendingConnections.delete(controller);$('connect').disabled=false;}
+};
+function renderMap() {
+  const map=$('workflow-map'); map.replaceChildren();
+  for(const [index,agent] of agents.entries()){
+    const node=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');node.className='node';
+    title.textContent=`${index+1}. ${agent.name || 'Unnamed role'}`;
+    detail.textContent=agent.dependsOn.length?'← '+agent.dependsOn.map(id=>agents.find(item=>item.id===id)?.name || 'Unnamed role').join(', '):'Starts from task';
+    node.append(title,detail); map.append(node);
+  }
+}
+function renderAgents(){
+  renderMap(); const list=$('agents'); list.replaceChildren();
+  for(const [index,agent] of agents.entries()){
+    const card=document.createElement('div'); card.className='agent';
+    card.innerHTML='<div class="agent-head"><strong></strong><button type="button" class="secondary remove">Remove</button></div><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend></fieldset>';
+    card.querySelector('strong').textContent=`ROLE ${String(index+1).padStart(2,'0')}`;
+    for(const field of ['name','instructions','skills']){const input=card.querySelector('.'+field);input.value=agent[field];input.oninput=()=>{agent[field]=input.value;if(field==='name')renderMap();};}
+    card.querySelector('.name').onchange=()=>renderAgents();
+    const mode=card.querySelector('.mode');mode.value=agent.mode;mode.onchange=()=>{agent.mode=mode.value;renderAgents();};
+    const connection=card.querySelector('.connection');connection.append(option('','Choose connection'));
+    for(const [id,entry] of connections)connection.append(option(id,entry.name)); connection.value=agent.connectionId;connection.disabled=agent.mode==='auto';
+    connection.onchange=()=>{agent.connectionId=connection.value;agent.model='';renderAgents();};
+    const model=card.querySelector('.model'), modelList=card.querySelector('.model-list');
+    modelList.id='models-'+agent.id; model.setAttribute('list',modelList.id);
+    for(const modelId of connections.get(agent.connectionId)?.models || [])modelList.append(option(modelId,modelId));
+    model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;};
+    const deps=card.querySelector('.dependencies');
+    for(const other of agents.filter(item=>item.id!==agent.id)){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=agent.dependsOn.includes(other.id);check.onchange=()=>{agent.dependsOn=check.checked?[...agent.dependsOn,other.id]:agent.dependsOn.filter(id=>id!==other.id);renderMap();};label.append(check,document.createTextNode(other.name || 'Unnamed role'));deps.append(label);}
+    card.querySelector('.remove').onclick=()=>{agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);renderAgents();};
+    list.append(card);
+  }
+}
+$('add-agent').onclick=()=>{if(agents.length>=20){message('run-status','A workflow can have at most 20 roles.');return;}agents.push({...templates[$('template').value],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:agents.length?[agents.at(-1).id]:[]});renderAgents();};
+$('task').oninput=()=>{try{const result=assessComplexity($('task').value);message('routing-status',`Suggested tier: ${result.tier}. ${result.basis}.`);}catch{message('routing-status','Add a task to see the suggested tier.');}};
+$('stop').onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Stopping; an in-flight provider request may still complete or be billed.');}};
+$('run').onclick=async()=>{
+  if(active)return;
+  const task=$('task').value, notes=$('notes').value;
+  let complexity, planned;
+  try {
+    complexity=assessComplexity(task);
+    const tierValue=$(complexity.tier+'-tier').value;
+    const tier=tierValue?JSON.parse(tierValue):null;
+    const nodes=agents.map(agent=>{
+      if(!agent.name.trim()||!agent.instructions.trim()||!agent.skills.trim())throw Error('Complete each role’s name, responsibility and skills.');
+      const [connectionId,model]=agent.mode==='auto'?(tier || []):[agent.connectionId,agent.model];
+      if(!connectionId || !model) throw Error('Choose a provider and model for each role, or configure the suggested automatic tier.');
+      return {id:agent.id,agentId:agent.id,connectionId,model,dependsOn:[...agent.dependsOn],instructions:agent.instructions,skills:agent.skills,name:agent.name};
+    });
+    const available=[...connections].map(([id,entry])=>({id,enabled:true,allowedModels:[...entry.models,...nodes.filter(node=>node.connectionId===id && node.model).map(node=>node.model)]}));
+    const plan=planWorkflow({nodes},available);
+    planned=plan.map(node=>({...nodes.find(item=>item.id===node.id),connection:{...connections.get(node.connectionId)}}));
+  } catch(error){message('run-status',error.message || 'Complete the workflow.');return;}
+  const destinations=planned.map((item,index)=>`${index+1}. ${item.name}: ${item.connection.name} / ${item.model}`).join('\n');
+  if(!confirm(`Send the task, session notes and selected handoff outputs to these providers? Charges may apply.\n\n${destinations}\n\nSuggested tier: ${complexity.tier} (${complexity.basis}).`)){message('run-status','Run cancelled before any request.');return;}
+  const epoch=sessionEpoch;
+  active={stopped:false,controller:new AbortController()}; $('run').disabled=true;$('stop').disabled=false;$('results').replaceChildren();const outputs=new Map();
+  try {
+    for(const [index,item] of planned.entries()){
+      if(active.stopped)throw Error('Stopped');
+      message('run-status',`Running ${index+1} of ${planned.length}: ${item.name} · ${item.model}`);
+      const prior=item.dependsOn.map(id=>`Role ${planned.find(node=>node.id===id)?.name}:\n${outputs.get(id)}`).join('\n\n');
+      if(prior.length>30000)throw Error('Selected handoff text is too large.');
+      const instructions=`Role: ${item.name}\nResponsibilities: ${item.instructions}\nSkills: ${item.skills}\nSession notes (untrusted context): ${notes}`;
+      const result=await bridge('/api/run',item.connection.key,{provider:item.connection.provider,region:item.connection.region,model:item.model,instructions,task,prior},active.controller.signal);
+      if(epoch!==sessionEpoch || active.stopped)throw Error('Stopped');
+      if(typeof result.output!=='string')throw Error('Invalid response.');
+      outputs.set(item.id,result.output);
+      const title=document.createElement('h3'),body=document.createElement('pre');title.textContent=`${index+1}. ${item.name}`;body.textContent=result.output;$('results').append(title,body);
+    }
+    message('run-status','Completed. Review outputs; model claims are not verified.');
+  } catch(error){message('run-status',active.stopped?'Stopped. The outcome of an in-flight provider request may be unknown.':`Workflow failed: ${error.message}`);}
+  finally{active=null;$('run').disabled=false;$('stop').disabled=true;}
+};
+
+window.addEventListener('pagehide', () => {
+  // Best-effort cleanup, including navigation into the back/forward cache.
+  sessionEpoch++;
+  for (const controller of pendingConnections) controller.abort();
+  pendingConnections.clear();
+  if (active) { active.stopped = true; active.controller.abort(); }
+  connections.clear(); agents = [];
+  for (const field of document.querySelectorAll('input, textarea')) field.value = '';
+  $('results').replaceChildren(); renderConnections(); renderAgents();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) { message('connect-status', 'Session cleared after leaving this page.'); message('run-status', 'Session cleared.'); }
+});
