@@ -15,6 +15,9 @@ const templates = {
 };
 const message = (id, text) => { $(id).textContent = text; };
 if (!bridgeUrl) { $('connect').disabled = true; message('connect-status', 'Preview only: the hosted bridge is not configured.'); }
+function updateProviderFields() { $('region-field').hidden = $('provider').value !== 'bedrock'; }
+$('provider').addEventListener('change', updateProviderFields);
+updateProviderFields();
 const option = (value, label) => { const item = document.createElement('option'); item.value=value; item.textContent=label; return item; };
 function bridge(path, key, data, signal) {
   const secure = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(bridgeUrl);
@@ -58,6 +61,7 @@ $('connect').onclick=async()=>{
 };
 function renderMap() {
   const map=$('workflow-map'); map.replaceChildren();
+  if (!agents.length) { const empty=document.createElement('div'); empty.className='map-empty'; const title=document.createElement('b'); title.textContent='Your workflow starts here'; empty.append(title,document.createTextNode('Add a role to begin shaping your team.')); map.append(empty); }
   for(const [index,agent] of agents.entries()){
     const node=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');node.className='node';
     title.textContent=`${index+1}. ${agent.name || 'Unnamed role'}`;
@@ -88,6 +92,7 @@ function renderAgents(){
   }
 }
 $('add-agent').onclick=()=>{if(agents.length>=20){message('run-status','A workflow can have at most 20 roles.');return;}agents.push({...templates[$('template').value],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:agents.length?[agents.at(-1).id]:[]});renderAgents();};
+renderMap();
 $('task').oninput=()=>{try{const result=assessComplexity($('task').value);message('routing-status',`Suggested tier: ${result.tier}. ${result.basis}.`);}catch{message('routing-status','Add a task to see the suggested tier.');}};
 $('stop').onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Stopping; an in-flight provider request may still complete or be billed.');}};
 $('run').onclick=async()=>{
