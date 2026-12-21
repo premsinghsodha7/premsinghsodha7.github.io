@@ -24,13 +24,22 @@
     const after = Number(assisted.value);
     if (!Number.isFinite(before) || !Number.isFinite(after) || before < 0 || after < 0 || before > 100000 || after > 100000) return;
     const maximum = Math.max(before, after, 1);
-    const format = (n) => `${Number(n.toFixed(2))} min`;
+    const format = (n) => `${Number(n.toPrecision(6))} min`;
     document.getElementById('manual-value').textContent = format(before);
     document.getElementById('assisted-value').textContent = format(after);
     document.getElementById('bar-manual').style.width = `${before / maximum * 100}%`;
     document.getElementById('bar-assisted').style.width = `${after / maximum * 100}%`;
     const difference = before - after;
     document.getElementById('estimate-summary').textContent = difference === 0 ? 'Your totals are equal.' : `${format(Math.abs(difference))} ${difference > 0 ? 'less' : 'more'} with the workbench.`;
-    document.getElementById('estimate-note').textContent = before === 0 ? 'Percentage change is unavailable when the baseline is zero.' : `${Math.abs(difference / before * 100).toFixed(1)}% ${difference >= 0 ? 'lower' : 'higher'} than your baseline. This is your comparison, not a product benchmark.`;
+    const note = document.getElementById('estimate-note');
+    if (before === 0) {
+      note.textContent = 'Percentage change is unavailable when the baseline is zero.';
+    } else if (difference === 0) {
+      note.textContent = 'Your measured totals are equal. This is your comparison, not a product benchmark.';
+    } else {
+      const percentage = Math.abs(difference / before * 100);
+      const magnitude = !Number.isFinite(percentage) ? 'Too large to express as a percentage' : percentage < 0.05 ? 'Less than 0.1%' : `${percentage.toFixed(1)}%`;
+      note.textContent = `${magnitude} ${difference > 0 ? 'lower' : 'higher'} than your baseline. This is your comparison, not a product benchmark.`;
+    }
   });
 })();
