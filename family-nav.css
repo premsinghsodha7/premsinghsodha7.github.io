@@ -19,3 +19,6 @@ body.family-quiet *{animation-play-state:paused!important;scroll-behavior:auto!i
 @media(prefers-reduced-motion:reduce){.family-header,.family-header:after,.site-switcher>summary:after,.site-switcher-panel,.family-header .nav-links a:after{transition:none;animation:none}html{scroll-behavior:auto}}
 .motion-paused .family-header,.motion-paused .family-header:after,.motion-paused .site-switcher-panel,.motion-paused .family-header .nav-links a:after{transition:none;animation:none}
 @media(max-width:768px){.site-switcher-panel{position:fixed;right:14px;left:auto;top:calc(var(--family-header-height) + 8px);width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - var(--family-header-height) - 28px);overflow:auto}}
+
+/* Keep the connected companion inside the viewport beneath the fixed site header. */
+body.family-fixed.family-pilot.workspace-open .workspace-shell{height:calc(100dvh - var(--family-header-height));min-height:0}
