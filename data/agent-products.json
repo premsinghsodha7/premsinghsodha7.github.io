@@ -4,7 +4,7 @@
     "name": "Agent Workbench",
     "category": "COORDINATE THE WORK",
     "headline": "One goal. A team with direction.",
-    "description": "Turn an outcome into structured work with reusable roles, skills, and an optional Python studio. Bring the playbooks to an existing assistant, or explore a model-backed team of specialists and a coordinator.",
+    "description": "Organize AI-assisted work with reusable roles and skills, plus an optional Python studio for specialists and a coordinator.",
     "tags": [
       "Agent roles & skills",
       "Python studio",
@@ -20,7 +20,7 @@
     "name": "AgentPilot",
     "category": "SUPERVISE THE ACTION",
     "headline": "A capable agent. You at the controls.",
-    "description": "A local workspace for conversations and supervised browser tasks. Connect an Ollama vision model, inspect its proposed action, approve or revise it, and review what happened before the next step.",
+    "description": "Chat with a local Ollama model and review each proposed browser action before approving or revising it.",
     "tags": [
       "Local Ollama models",
       "Supervised browser",

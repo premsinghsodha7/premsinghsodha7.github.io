@@ -87,3 +87,7 @@ Ordinary page links, including chat sources and activity links, navigate in the 
 ### Clear page hierarchy
 
 The personal page focuses on an introduction, compact social links, products, writing, and contact. Its public GitHub activity remains automatically refreshed inside an expandable panel. The portfolio uses literal section names and shows selected AI/mobile projects first. Additional projects, platform details, model/API lists, and upstream contribution evidence remain available in native expandable sections. Project filters search the entire collection, and direct links open any enclosing panels. `clarity.css` and `clarity.js` implement this presentation layer.
+
+### Product and project previews
+
+`catalog.css` styles readable product workflow illustrations, full-image links for existing demo/repository previews, and short descriptions headed by project names. Illustrations are labeled; existing offline/simulator and repository-preview provenance is retained. The upstream logo grid and attribution note sit outside the contribution drawer and remain visible when pull-request details are collapsed. No chat, contact, filtering, or hero behavior is changed.
