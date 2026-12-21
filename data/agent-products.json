@@ -26,8 +26,8 @@
       "Supervised browser",
       "Optional desktop mode"
     ],
-    "site": "https://agentpilot-prem.premsinghsodha7.chatgpt.site/",
-    "workspace": "https://agentpilot-prem.premsinghsodha7.chatgpt.site/workspace.html",
+    "site": "https://premsinghsodha7.github.io/agentpilot/",
+    "workspace": "https://premsinghsodha7.github.io/agentpilot/workspace.html",
     "repo": "https://github.com/premsinghsodha7/AgentPilot",
     "reviewed_commit": "62acec29584caddb49a51c1dc4d66e226cb51bfa",
     "scope": "Requires a local companion and an installed model. Browser actions require individual approval; optional macOS desktop mode needs separate consent and system permissions. Conversations are stored locally in an unencrypted database. The hostname allowlist is not a network sandbox, and proposed actions and completion claims still need review."

@@ -89,7 +89,7 @@
     const latest = curated.filter(item => item.updated_at).sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 3);
     const nodes = latest.map(item => {
       const anchor = document.createElement('a');
-      anchor.className = 'activity-item'; anchor.href = item.url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
+      anchor.className = 'activity-item'; anchor.href = item.url; anchor.rel = 'noopener noreferrer';
       const meta = document.createElement('span'); meta.className = 'activity-item-meta'; meta.textContent = item.repo;
       const state = document.createElement('span'); state.className = `activity-state ${item.state}`;
       state.textContent = item.state === 'merged' ? 'Merged' : item.state === 'open' ? 'Open PR' : 'Closed'; meta.append(state);
