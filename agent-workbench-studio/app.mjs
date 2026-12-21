@@ -1,11 +1,11 @@
 import {bridgeUrl} from './config.mjs';
-import {planWorkflow} from './src/workflows.mjs';
+import {planWorkflow, createsDependencyCycle} from './src/workflows.mjs?v=3';
 import {assessComplexity} from './src/routing.mjs';
 
 const $ = id => document.getElementById(id);
 // Session-only state. No browser storage, cookies, or durable backend state.
 const connections = new Map();
-let agents = [], active = null, sessionEpoch = 0;
+let agents = [], selectedAgentId = null, active = null, sessionEpoch = 0;
 const pendingConnections = new Set();
 const templates = {
   blank:{name:'', instructions:'', skills:''},
@@ -61,37 +61,62 @@ $('connect').onclick=async()=>{
 };
 function renderMap() {
   const map=$('workflow-map'); map.replaceChildren();
-  if (!agents.length) { const empty=document.createElement('div'); empty.className='map-empty'; const title=document.createElement('b'); title.textContent='Your workflow starts here'; empty.append(title,document.createTextNode('Add a role to begin shaping your team.')); map.append(empty); }
-  for(const [index,agent] of agents.entries()){
-    const node=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');node.className='node';
-    title.textContent=`${index+1}. ${agent.name || 'Unnamed role'}`;
-    detail.textContent=agent.dependsOn.length?'← '+agent.dependsOn.map(id=>agents.find(item=>item.id===id)?.name || 'Unnamed role').join(', '):'Starts from task';
-    node.append(title,detail); map.append(node);
+  if (!agents.length) {
+    const empty=document.createElement('div'); empty.className='map-empty';
+    const title=document.createElement('b'); title.textContent='Your team starts here';
+    empty.append(title,document.createTextNode('Choose a role above and add it to your workflow.')); map.append(empty);
+  }
+  for (const [index,agent] of agents.entries()) {
+    const node=document.createElement('button'), badge=document.createElement('span'), title=document.createElement('b'), detail=document.createElement('small'), hint=document.createElement('span');
+    node.type='button'; node.className='node'; node.dataset.roleId=agent.id;
+    node.setAttribute('aria-pressed', String(agent.id===selectedAgentId));
+    badge.className='node-badge'; badge.textContent=String(index+1).padStart(2,'0');
+    title.textContent=agent.name.trim() || 'Unnamed role';
+    detail.textContent=agent.dependsOn.length ? 'Receives: '+agent.dependsOn.map(id=>agents.find(item=>item.id===id)?.name.trim() || 'Unnamed role').join(', ') : 'Starts from the task';
+    hint.className='node-hint'; hint.textContent=agent.id===selectedAgentId?'Editing':'Select to edit';
+    node.onclick=()=>{selectedAgentId=agent.id;renderAgents();map.querySelector(`[data-role-id="${agent.id}"]`)?.focus();};
+    node.append(badge,title,detail,hint); map.append(node);
   }
 }
 function renderAgents(){
+  if (!agents.some(agent=>agent.id===selectedAgentId)) selectedAgentId=agents[0]?.id || null;
   renderMap(); const list=$('agents'); list.replaceChildren();
-  for(const [index,agent] of agents.entries()){
-    const card=document.createElement('div'); card.className='agent';
-    card.innerHTML='<div class="agent-head"><strong></strong><button type="button" class="secondary remove">Remove</button></div><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend></fieldset>';
-    card.querySelector('strong').textContent=`ROLE ${String(index+1).padStart(2,'0')}`;
-    for(const field of ['name','instructions','skills']){const input=card.querySelector('.'+field);input.value=agent[field];input.oninput=()=>{agent[field]=input.value;if(field==='name')renderMap();};}
-    card.querySelector('.name').onchange=()=>renderAgents();
-    const mode=card.querySelector('.mode');mode.value=agent.mode;mode.onchange=()=>{agent.mode=mode.value;renderAgents();};
-    const connection=card.querySelector('.connection');connection.append(option('','Choose connection'));
-    for(const [id,entry] of connections)connection.append(option(id,entry.name)); connection.value=agent.connectionId;connection.disabled=agent.mode==='auto';
-    connection.onchange=()=>{agent.connectionId=connection.value;agent.model='';renderAgents();};
-    const model=card.querySelector('.model'), modelList=card.querySelector('.model-list');
-    modelList.id='models-'+agent.id; model.setAttribute('list',modelList.id);
-    for(const modelId of connections.get(agent.connectionId)?.models || [])modelList.append(option(modelId,modelId));
-    model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;};
-    const deps=card.querySelector('.dependencies');
-    for(const other of agents.filter(item=>item.id!==agent.id)){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=agent.dependsOn.includes(other.id);check.onchange=()=>{agent.dependsOn=check.checked?[...agent.dependsOn,other.id]:agent.dependsOn.filter(id=>id!==other.id);renderMap();};label.append(check,document.createTextNode(other.name || 'Unnamed role'));deps.append(label);}
-    card.querySelector('.remove').onclick=()=>{agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);renderAgents();};
-    list.append(card);
+  const index=agents.findIndex(agent=>agent.id===selectedAgentId);
+  if(index<0)return;
+  const agent=agents[index];
+  const card=document.createElement('div'); card.className='agent';
+  card.innerHTML='<div class="agent-head"><div><span>ROLE DETAILS</span><strong></strong></div><button type="button" class="secondary remove">Remove role</button></div><p class="editor-intro">Define what this role does, which model it uses, and what it receives.</p><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend><p class="dependency-help">Select the roles whose output this role should receive. With none selected, it starts from the task.</p><div class="dependency-options"></div><p class="dependency-status" role="status"></p></fieldset>';
+  card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;
+  for(const field of ['name','instructions','skills']){
+    const input=card.querySelector('.'+field); input.value=agent[field];
+    input.oninput=()=>{agent[field]=input.value;if(field==='name'){card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;renderMap();}};
   }
+  const mode=card.querySelector('.mode');mode.value=agent.mode;mode.onchange=()=>{agent.mode=mode.value;renderAgents();};
+  const connection=card.querySelector('.connection');connection.append(option('','Choose connection'));
+  for(const [id,entry] of connections)connection.append(option(id,entry.name)); connection.value=agent.connectionId;connection.disabled=agent.mode==='auto';
+  connection.onchange=()=>{agent.connectionId=connection.value;agent.model='';renderAgents();};
+  const model=card.querySelector('.model'), modelList=card.querySelector('.model-list');
+  modelList.id='models-'+agent.id; model.setAttribute('list',modelList.id);
+  for(const modelId of connections.get(agent.connectionId)?.models || [])modelList.append(option(modelId,modelId));
+  model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;};
+  const deps=card.querySelector('.dependency-options'), status=card.querySelector('.dependency-status');
+  for(const other of agents.filter(item=>item.id!==agent.id)){
+    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=agent.dependsOn.includes(other.id);
+    check.onchange=()=>{
+      if(check.checked && createsDependencyCycle(agents,agent.id,other.id)){check.checked=false;status.textContent='This handoff would create a cycle. Choose a different input.';return;}
+      status.textContent='';agent.dependsOn=check.checked?[...agent.dependsOn,other.id]:agent.dependsOn.filter(id=>id!==other.id);renderMap();
+    };
+    label.append(check,document.createTextNode(other.name.trim() || 'Unnamed role'));deps.append(label);
+  }
+  if(agents.length===1){const empty=document.createElement('p');empty.className='dependency-empty';empty.textContent='Add another role to create a handoff.';deps.append(empty);}
+  card.querySelector('.remove').onclick=()=>{agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);selectedAgentId=agents[Math.min(index,agents.length-1)]?.id || null;renderAgents();};
+  list.append(card);
 }
-$('add-agent').onclick=()=>{if(agents.length>=20){message('run-status','A workflow can have at most 20 roles.');return;}agents.push({...templates[$('template').value],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:agents.length?[agents.at(-1).id]:[]});renderAgents();};
+$('add-agent').onclick=()=>{
+  if(agents.length>=20){message('run-status','A workflow can have at most 20 roles.');return;}
+  const agent={...templates[$('template').value],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:agents.length?[agents.at(-1).id]:[]};
+  agents.push(agent);selectedAgentId=agent.id;renderAgents();
+};
 renderMap();
 $('task').oninput=()=>{try{const result=assessComplexity($('task').value);message('routing-status',`Suggested tier: ${result.tier}. ${result.basis}.`);}catch{message('routing-status','Add a task to see the suggested tier.');}};
 $('stop').onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Stopping; an in-flight provider request may still complete or be billed.');}};
@@ -141,7 +166,7 @@ window.addEventListener('pagehide', () => {
   for (const controller of pendingConnections) controller.abort();
   pendingConnections.clear();
   if (active) { active.stopped = true; active.controller.abort(); }
-  connections.clear(); agents = [];
+  connections.clear(); agents = []; selectedAgentId = null;
   for (const field of document.querySelectorAll('input, textarea')) field.value = '';
   $('results').replaceChildren(); renderConnections(); renderAgents();
 });

@@ -24,6 +24,21 @@ export function planWorkflow(workflow, availableConnections) {
   return plan;
 }
 
+/** True when adding source as an input would create a directed cycle. */
+export function createsDependencyCycle(nodes, targetId, sourceId) {
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  if (!byId.has(targetId) || !byId.has(sourceId)) throw new Error('Unknown role');
+  const pending = [sourceId], visited = new Set();
+  while (pending.length) {
+    const id = pending.pop();
+    if (id === targetId) return true;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    for (const dependency of byId.get(id)?.dependsOn || []) pending.push(dependency);
+  }
+  return false;
+}
+
 /** State transitions reject impossible progress; this does not itself execute work. */
 export function transitionRun(state, event) {
   const transitions = {
