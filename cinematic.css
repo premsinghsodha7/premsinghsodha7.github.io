@@ -1,0 +1,65 @@
+/* Two opening scenes: a personal sculpture and an engineering studio. */
+.cinema-hero{position:relative;isolation:auto;overflow:clip}
+.cinema-hero .wrap{position:relative}
+.cinema-hero :is(.hero-copy,.personal-intro){z-index:4;min-width:0}
+.cinema-figure{min-width:0;position:relative}
+.cinema-personal{background:radial-gradient(ellipse at 77% 40%,#b77b3929,transparent 49%),linear-gradient(145deg,#211b16,#191612 72%);padding:62px 0 58px}
+.social.edition .cinema-personal h1{font-size:clamp(66px,6.5vw,100px);line-height:1.02;letter-spacing:-.067em;font-weight:720;max-width:730px;margin:28px 0}
+.cinema-personal h1 em{display:block;font:italic 1.03em/.98 Georgia,serif;letter-spacing:-.065em;color:#efc494;padding-bottom:.11em}
+.cinema-personal .personal-hero-grid{grid-template-columns:1.14fr 1fr;gap:16px;min-height:660px}
+.cinema-personal .personal-intro>p:not(.personal-role){max-width:490px;color:#c8b9a8;font-size:17px;line-height:1.8}
+.cinema-personal .personal-role{font-size:14px;line-height:1.8;letter-spacing:.02em;color:#efd6bd}
+.cinema-personal .personal-location{margin-top:35px}
+.cinema-personal .identity-figure{height:620px;margin:0;perspective:1400px}
+.cinema-personal .identity-anchor{position:absolute;inset:0 0 28px;height:auto}
+.cinema-personal .identity-monogram{font-size:clamp(100px,10vw,155px);letter-spacing:-.12em;padding-right:.12em;color:#f4d9b7;inset:0 0 38px;text-shadow:2px 5px 0 #6f4524,0 10px 40px #100a05b3;animation:cinema-monogram 12s ease-in-out infinite}
+.cinema-personal .identity-caption{background:transparent;backdrop-filter:none;border:0;box-shadow:none;padding:0;border-radius:0;font-size:12px;letter-spacing:.04em;animation:cinema-note 10s ease-in-out infinite}
+.cinema-personal .caption-one{top:18%;left:3%;rotate:-8deg;color:#cba37c}
+.cinema-personal .caption-two{right:2%;bottom:21%;top:auto;rotate:6deg;color:#d9b390;animation-delay:-4s}
+.identity-signature{position:absolute;z-index:4;right:7%;top:9%;font-size:10px;letter-spacing:.14em;line-height:1.9;text-transform:uppercase;color:#ad8965;transform:rotate(5deg)}
+.identity-signature em{font:italic 17px Georgia;letter-spacing:0;text-transform:none;color:#dbba99}
+.cinema-personal .identity-figure figcaption{font-size:11px;letter-spacing:.08em;color:#aa8d70}
+.cinema-personal .identity-fallback{inset:10% 4%;transform:rotate(-16deg);filter:drop-shadow(0 30px 35px #0008)}
+.cinema-personal .identity-fallback:before{width:54%;height:54%;background:radial-gradient(circle at 30% 20%,#aa8054,#37261b 55%,#130f0c);border-color:#d6a97166}
+.cinema-personal .identity-fallback i{width:81%;height:81%;border:14px solid #b68955aa;border-top-color:#f6d8a7;border-bottom-color:#61432b;box-shadow:inset 0 0 5px #fbe7c0,0 8px 12px #0005}
+.world-ready[data-world-stage=identity] .cinema-personal .identity-fallback{display:none}
+.cinema-studio{background:radial-gradient(ellipse at 76% 43%,#174d5a35,transparent 52%),linear-gradient(160deg,#0a1321,#10182a 65%,#0a1020);padding:62px 0 26px}
+.cinema-studio .hero-grid{grid-template-columns:1.1fr 1fr;gap:12px;min-height:650px}
+.portfolio.edition .cinema-studio h1{font-size:clamp(64px,6vw,92px);line-height:1.01;font-weight:780;letter-spacing:-.068em;margin:30px 0}
+.cinema-studio h1>span,.cinema-studio h1>em{display:block}
+.cinema-studio h1 em{font:inherit;color:#b7ece4}
+.portfolio.edition .cinema-studio .hero-copy>p:not(.studio-role){font-size:17px;line-height:1.8;max-width:520px;color:#afc1d3}
+.portfolio.edition .cinema-studio .studio-role{font-size:14px;line-height:1.8;color:#d2e7ec}
+.cinema-studio .hero-figure{height:650px;margin:0}
+.cinema-studio .hero-anchor{height:610px;position:relative;z-index:2}
+.cinema-studio .hero-anchor:before{inset:14% 5% 10%;height:auto;border-color:#88b6d128;box-shadow:0 0 90px #3fbbdd10;transform:rotate(-18deg)}
+.system-grid{position:absolute;z-index:0;left:5%;right:0;bottom:15%;height:36%;background-image:linear-gradient(#91b6d012 1px,transparent 1px),linear-gradient(90deg,#91b6d012 1px,transparent 1px);background-size:38px 38px;transform:perspective(650px) rotateX(64deg) rotateZ(-18deg);mask-image:radial-gradient(ellipse,#000,transparent 70%);animation:cinema-grid 16s ease-in-out infinite alternate;pointer-events:none}
+.system-axis{position:absolute;inset:8% 0 auto 9%;display:flex;gap:16px;align-items:center;color:#8ea5bc;font-size:9px;letter-spacing:.18em;transform:rotate(-7deg)}
+.system-axis i{height:1px;width:70px;background:linear-gradient(90deg,#80c4ca66,transparent)}
+.cinema-studio .hero-float-a{right:0;left:auto;top:19%;transform:rotate(7deg);animation:cinema-module 11s ease-in-out infinite}
+.cinema-studio .hero-float-b{left:0;bottom:16%;transform:rotate(-6deg);animation:cinema-module 13s -4s ease-in-out infinite}
+.cinema-studio .floating-card{z-index:4;border-color:#a1cbd638;background:linear-gradient(130deg,#223b4bd9,#111e30eb);box-shadow:6px 8px 0 #080f1a66,0 18px 40px #03081344;backdrop-filter:none;padding:15px 18px;font-size:10px;letter-spacing:.04em}
+.cinema-studio .floating-card small{font-size:11px;letter-spacing:0;color:#a9bfcd;margin-top:6px}
+.portfolio.edition .cinema-studio .hero-figure figcaption{font-size:10px;line-height:1.6;left:0;right:0;bottom:5px;letter-spacing:.03em}
+.cinema-studio .studio-specialties{font-size:12px;line-height:1.7;margin-top:28px;padding-left:16px;border-color:#8bc9d257}
+.cinema-studio .hero-foot{margin-top:12px}
+.cinema-hero .hero-actions{flex-wrap:wrap;row-gap:17px}
+@keyframes cinema-monogram{50%{transform:rotate(-3deg) translateY(-7px)}}
+@keyframes cinema-note{50%{translate:0 -8px}}
+@keyframes cinema-grid{to{translate:0 10px;opacity:.55}}
+@keyframes cinema-module{50%{translate:0 -10px}}
+.cinema-hidden *,.cinema-resting *,.motion-paused .cinema-hero *,.overlay-open .cinema-hero *{animation-play-state:paused!important}
+.cinema-resting .hero-atmosphere:before,.cinema-resting .hero-atmosphere:after,.cinema-hidden .hero-atmosphere:before,.cinema-hidden .hero-atmosphere:after,.motion-paused .cinema-hero .hero-atmosphere:before,.motion-paused .cinema-hero .hero-atmosphere:after{animation-play-state:paused!important}
+@media(min-width:1600px){.cinema-personal .personal-hero-grid,.cinema-studio .hero-grid{min-height:710px}}
+@media(max-width:1100px){.social.edition .cinema-personal h1{font-size:74px}.portfolio.edition .cinema-studio h1{font-size:70px}.cinema-personal .personal-hero-grid,.cinema-studio .hero-grid{min-height:600px}.cinema-personal .identity-figure{height:560px}.cinema-studio .hero-figure{height:570px}.cinema-studio .hero-anchor{height:535px}.cinema-studio .floating-card{padding:12px;font-size:9px}.cinema-studio .floating-card small{font-size:10px}.cinema-studio .hero-float-a{right:-6%;top:14%}.cinema-studio .hero-float-b{left:0;bottom:12%}}
+@media(max-width:820px){.cinema-personal .personal-hero-grid,.cinema-studio .hero-grid{grid-template-columns:1fr;display:grid;gap:24px;min-height:0}.cinema-personal,.cinema-studio{padding-top:42px}.social.edition .cinema-personal h1{font-size:clamp(64px,9vw,86px);max-width:700px}.portfolio.edition .cinema-studio h1{font-size:clamp(62px,8.7vw,82px);max-width:720px}.cinema-personal .identity-figure{height:470px;max-width:580px;width:100%;margin-inline:auto}.cinema-personal .identity-anchor{inset:-12px 0 28px}.cinema-personal .personal-intro{padding:0}.cinema-studio .hero-copy{padding:0}.cinema-studio .hero-figure{height:530px;max-width:580px;width:100%;margin-inline:auto}.cinema-studio .hero-anchor{height:495px}.cinema-studio .hero-float-a{right:0;top:14%}.cinema-studio .hero-float-b{left:0;bottom:14%}.cinema-studio .hero-foot{margin-top:0}.cinema-personal .identity-monogram{font-size:125px}.cinema-studio .floating-card{font-size:10px;padding:14px 16px}.cinema-studio .floating-card small{font-size:11px}}
+@media(max-width:540px){.cinema-personal{padding:34px 0 36px}.cinema-studio{padding:34px 0 24px}.social.edition .cinema-personal h1{font-size:clamp(52px,13.4vw,70px);margin:24px 0;line-height:1.03}.portfolio.edition .cinema-studio h1{font-size:clamp(49px,12.4vw,66px);margin:24px 0;line-height:1.04}.cinema-personal .personal-hero-grid,.cinema-studio .hero-grid{gap:24px}.cinema-personal .personal-intro>p:not(.personal-role),.portfolio.edition .cinema-studio .hero-copy>p:not(.studio-role){font-size:16px;line-height:1.75}.cinema-personal .personal-role,.portfolio.edition .cinema-studio .studio-role{font-size:13px}.cinema-personal .personal-location{font-size:11px;margin-top:25px}.cinema-personal .identity-figure{height:365px}.cinema-personal .identity-monogram{font-size:94px}.cinema-personal .caption-one{top:18%;left:1%;font-size:10px}.cinema-personal .caption-two{right:0;bottom:17%;font-size:10px}.identity-signature{top:3%;font-size:8px;right:6%}.identity-signature em{font-size:14px}.cinema-studio .hero-figure{height:420px}.cinema-studio .hero-anchor{height:390px}.cinema-studio .hero-float-a{top:14%;right:0}.cinema-studio .hero-float-b{bottom:13%;left:0}.cinema-studio .floating-card{font-size:8px;padding:10px 12px;gap:10px}.cinema-studio .floating-card small{font-size:9px}.cinema-studio .floating-card .tiny-orb{width:15px;height:15px}.cinema-studio .code-mark{font-size:20px}.cinema-studio .studio-specialties{font-size:11px;margin-top:25px}.cinema-studio .system-axis{inset:4% 0 auto 4%;font-size:8px;gap:10px}.cinema-studio .system-axis i{width:38px}.portfolio.edition .cinema-studio .hero-figure figcaption{font-size:9px}.cinema-hero .hero-actions .button{min-height:46px}.cinema-personal .hero-actions .text-link{font-size:13px}.cinema-studio .hero-foot>span{display:none}}
+@media(max-width:360px){.social.edition .cinema-personal h1{font-size:49px}.portfolio.edition .cinema-studio h1{font-size:45px}.cinema-personal .identity-figure{height:320px}.cinema-studio .hero-figure{height:370px}.cinema-studio .hero-anchor{height:345px}.cinema-personal .hero-actions{gap:16px}.cinema-personal .hero-actions .button{padding-inline:15px}.cinema-personal .hero-actions .text-link{font-size:12px}.cinema-studio .hero-actions .button{padding:13px 15px;font-size:12px}.cinema-personal .identity-monogram{font-size:83px}}
+@media(prefers-reduced-motion:reduce){.cinema-hero *,.cinema-hero *:before,.cinema-hero *:after{animation:none!important;transition:none!important}.cinema-personal .hero-line>span{opacity:1;transform:none;filter:none}}
+
+html:has(body.motion-paused){scroll-behavior:auto}
+/* Keep the smallest screens clear while preserving both accessible launch buttons. */
+@media(max-width:380px){.connect-dock{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:11px}.connect-dock .insights-launch{width:56px;height:56px;min-height:56px;padding:7px;gap:0;border-radius:50%;justify-content:center}.connect-dock .insights-launch .launcher-copy,.connect-dock .insights-launch .launcher-presence{display:none}.connect-dock .insights-launch .launcher-symbol{width:40px;height:40px;border-radius:14px}}
+
+.motion-paused #world-canvas{transition:none!important}
+@media(prefers-reduced-motion:reduce){#world-canvas{transition:none!important}}

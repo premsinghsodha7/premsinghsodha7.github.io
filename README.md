@@ -77,3 +77,13 @@ Both profiles feature Agent Workbench and AgentPilot in a Products section, with
 Facts were checked against Agent Workbench e57ca0802fcac5ee2ddc107cfeadf2f66e7e5aad and AgentPilot 62acec29584caddb49a51c1dc4d66e226cb51bfa. Portable workbench instructions are distinct from its optional OpenAI Agents SDK runtime. AgentPilot's local companion, installed model and supervised actions are distinguished from its public website; local chat history is unencrypted. Chat knowledge carries both projects and resolves Agent Workbench names with spaces or hyphens.
 
 `family-nav.css` and `family-nav.js` provide fixed headers, a site/product switcher, scroll progress, mobile menu handling and visibility-aware product entrances. The same navigation assets are applied to the GitHub Pages Workbench guide and the owned AgentPilot landing/workspace pages. Existing audiences, companion connection logic, downloads and enquiry routes are preserved. Motion honors reduced-motion preferences and pause controls.
+
+### Distinct cinematic openings
+
+`cinematic.css`, `cinematic.js`, and `scene.js` give the personal page a brass monogram sculpture and the portfolio a layered mobile/model composition. These are original conceptual illustrations; the device uses the existing FintechFlow demo image. No additional library or remote media is required. Motion pauses for overlays, hidden pages, offscreen hero decorations, and the global pause/reduced-motion controls; narrow/coarse-pointer WebGL animation is capped near 30fps.
+
+Ordinary page links, including chat sources and activity links, navigate in the same tab so browser Back works. AgentPilot uses `https://premsinghsodha7.github.io/agentpilot/`. Workbench and AgentPilot have dedicated SVG favicons. WhatsApp enquiry handoff remains an explicit, unsent draft.
+
+### Clear page hierarchy
+
+The personal page focuses on an introduction, compact social links, products, writing, and contact. Its public GitHub activity remains automatically refreshed inside an expandable panel. The portfolio uses literal section names and shows selected AI/mobile projects first. Additional projects, platform details, model/API lists, and upstream contribution evidence remain available in native expandable sections. Project filters search the entire collection, and direct links open any enclosing panels. `clarity.css` and `clarity.js` implement this presentation layer.

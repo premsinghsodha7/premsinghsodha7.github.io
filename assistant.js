@@ -44,7 +44,7 @@ function sources(row, records) {
   const list = element('div', 'insights-sources');
   for (const record of records) {
     const href = safeSource(record.sourceUrl || record.url, location.origin); if (!href) continue;
-    const anchor = element('a', '', record.title); anchor.href = href; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; list.append(anchor);
+    const anchor = element('a', '', record.title); anchor.href = href; anchor.rel = 'noopener noreferrer'; list.append(anchor);
   }
   if (list.childElementCount) row.append(list);
 }

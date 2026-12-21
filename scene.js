@@ -160,12 +160,27 @@ try {
   for (let i = 0; i < 110; i++) starPositions.push(Math.sin(i * 13.37) * 3.8, Math.cos(i * 7.23) * 2.8, -1.5 - (i % 11) * .22);
   const starGeometry = new THREE.BufferGeometry(); starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
   const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x9cc6df, size: .012, transparent: true, opacity: .48 })); scene.add(stars);
+  // Personal opening: a brass sculpture, distinct from the portfolio's model field.
+  const identitySculpture = new THREE.Group(); scene.add(identitySculpture);
+  const brass = new THREE.MeshStandardMaterial({color:0xc49459,metalness:.86,roughness:.26});
+  const champagne = new THREE.MeshStandardMaterial({color:0xe9c78e,metalness:.75,roughness:.24});
+  const identityStone = new THREE.Mesh(new THREE.IcosahedronGeometry(.98,3),new THREE.MeshPhysicalMaterial({color:0x36251c,metalness:.62,roughness:.3,clearcoat:1}));
+  identitySculpture.add(identityStone);
+  const identityBands = [];
+  for(let i=0;i<3;i++){
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.37+i*.18,.075-i*.011,10,112,Math.PI*(1.7+i*.08)),i===1?champagne:brass);
+    band.rotation.set(.62+i*.8,.18+i*.7,-.35+i*.45);
+    identitySculpture.add(band);identityBands.push(band);
+  }
+  const identityRing = new THREE.Mesh(new THREE.TorusGeometry(2.05,.007,6,120),new THREE.MeshBasicMaterial({color:0xe4b882,transparent:true,opacity:.2}));
+  identityRing.rotation.set(.8,.5,-.3);identitySculpture.add(identityRing);
   const contact = new THREE.Group(); scene.add(contact);
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, .085, 170, 12, 2, 3), metal); contact.add(knot);
   const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.52, 0), new THREE.MeshStandardMaterial({ color: 0xcce6a8, metalness: .65, roughness: .22 })); contact.add(core);
   const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 0), new THREE.MeshBasicMaterial({ color: 0xb9d99b, wireframe: true, transparent: true, opacity: .32 })); contact.add(wire);
   let viewWidth = 1, viewHeight = 1, active = null, boundsDirty = true;
   let mouseX = 0, mouseY = 0, spin = 0, separation = 1, last = 0, frame = 0;
+  const mobileFrames = matchMedia('(max-width: 767px), (pointer: coarse)');
   function resize() {
     viewWidth = innerWidth; viewHeight = innerHeight;
     renderer.setSize(viewWidth, viewHeight, false); boundsDirty = true; schedule();
@@ -173,6 +188,7 @@ try {
   function selectAnchor() {
     let bestArea = 0; active = null;
     anchors.forEach(anchor => {
+      if (anchor.element.closest('details:not([open]),[hidden]')) return;
       const box = anchor.element.getBoundingClientRect();
       const w = Math.max(0, Math.min(viewWidth, box.right) - Math.max(0, box.left));
       const h = Math.max(0, Math.min(viewHeight, box.bottom) - Math.max(90, box.top));
@@ -184,26 +200,32 @@ try {
   function schedule() { if (!frame && !document.hidden) frame = requestAnimationFrame(render); }
   function render(time) {
     frame = 0;
+    if (mobileFrames.matches && !paused && !overlayPaused && !boundsDirty && time-last<32) { frame=requestAnimationFrame(render); return; }
     if (boundsDirty) selectAnchor();
     renderer.setScissorTest(false); renderer.clear();
     if (!active) { body.dataset.worldStage = 'rest'; return; }
     const delta = Math.min((time - last) / 1000 || 0, .05); last = time;
     if (!paused && !overlayPaused) spin += delta;
-    const box = active.box; const layers = active.stage === 'layers'; const orbit = active.stage === 'orbit'; const intelligence = active.stage === 'intelligence'; const identity = active.stage === 'identity'; const showNeural = intelligence || identity || active.stage === 'hero';
+    const box = active.box; const layers = active.stage === 'layers'; const orbit = active.stage === 'orbit'; const intelligence = active.stage === 'intelligence'; const identity = active.stage === 'identity'; const hero = active.stage === 'hero'; const showNeural = intelligence || hero;
     body.dataset.worldStage = active.stage;
-    device.visible = !orbit && !identity; satellites.visible = false; haloGroup.visible = !orbit; contact.visible = orbit;
+    device.visible = !orbit && !identity; satellites.visible = false; haloGroup.visible = !orbit && !identity; contact.visible = orbit; identitySculpture.visible = identity;
     neural.visible = stars.visible = showNeural; signals.visible = routeLine.visible = showNeural && !identity;
     intelligenceLight.intensity = showNeural ? 22 : 0;
     const desiredTexture = intelligence ? brandTexture : (portfolioTexture || brandTexture);
     if (screenMaterial.map !== desiredTexture) { screenMaterial.map = desiredTexture; screenMaterial.needsUpdate = true; }
-    const targetSeparation = layers && exploded ? 1 : 0;
+    const targetSeparation = layers && exploded ? 1 : hero ? .12 : 0;
     separation = paused || reduced.matches ? targetSeparation : separation + (targetSeparation - separation) * .085;
     board.position.z = .03 + separation * .48;
     front.position.z = .14 + separation * 1.12;
     glass.position.z = .2 + separation * 1.62; glass.visible = layers;
-    const t = paused ? 0 : spin;
+    const t = spin;
+    const heroTravel = Math.max(-1,Math.min(1,(viewHeight*.5-box.top-box.height*.5)/viewHeight));
+    identitySculpture.position.set(0,.12+Math.sin(t*.38)*.06,0);
+    identitySculpture.rotation.set(.12+mouseY*.12,t*.045+mouseX*.22,-.2+heroTravel*.06);
+    identityStone.rotation.y=t*-.035;
+    identityBands.forEach((band,i)=>{band.rotation.z=-.35+i*.45+Math.sin(t*.18+i)*.14;});
     device.position.set(layers ? -.18 : intelligence ? 1.15 : .42, (intelligence ? -.2 : -.08) + Math.sin(t * .55) * .06, layers ? -.2 : .05);
-    device.rotation.set(layers ? -.22 : -.08 + mouseY * .05, (layers ? -.82 : -.38) + mouseX * .16 + Math.sin(t * .22) * .045, layers ? -.19 : .12);
+    device.rotation.set(layers ? -.22 : -.08 + mouseY * .05 + (hero ? heroTravel*.04 : 0), (layers ? -.82 : -.38) + mouseX * .16 + Math.sin(t * .22) * .045, layers ? -.19 : .12);
     device.scale.setScalar(layers ? .85 : intelligence ? .76 : 1);
     const phase = aiStep === 'response' ? 1 : aiStep === 'prediction' ? 2 : aiStep === 'review' ? 3 : 0;
     const phaseColors = [0x8bdced, 0xb5a5f5, 0x9bdfbd, 0xe2c18e];
@@ -240,7 +262,7 @@ try {
     contact.rotation.set(.28 + mouseY * .1, t * .12 + mouseX * .25, .25);
     core.rotation.y = t * -.18; wire.rotation.x = t * .15;
     const narrow = box.width < 450;
-    camera.position.z = identity ? (narrow ? 8.3 : 7.8) : orbit ? 6.9 : layers ? (narrow ? 9.2 : 8.7) : intelligence ? (narrow ? 8.8 : 8.1) : (narrow ? 9.1 : 8.5);
+    camera.position.z = identity ? (narrow ? 7.5 : 7.6) : orbit ? 6.9 : layers ? (narrow ? 9.2 : 8.7) : intelligence ? (narrow ? 8.8 : 8.1) : (narrow ? 9.1 : 8.5);
     camera.aspect = box.width / box.height; camera.updateProjectionMatrix();
     renderer.setViewport(box.left, viewHeight - box.bottom, box.width, box.height);
     renderer.setScissor(Math.max(0, box.left), Math.max(0, viewHeight - box.bottom), Math.min(box.width, viewWidth - Math.max(0, box.left)), Math.min(box.height, viewHeight - Math.max(0, box.top)));
