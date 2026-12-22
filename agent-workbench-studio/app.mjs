@@ -87,12 +87,13 @@ function renderMap() {
     empty.append(title,document.createTextNode('Choose a role above and add it to your workflow.')); map.append(empty);
   }
   for (const [index,agent] of agents.entries()) {
-    const node=document.createElement('button'), badge=document.createElement('span'), title=document.createElement('b'), detail=document.createElement('small'), hint=document.createElement('span');
+    const node=document.createElement('button'), badge=document.createElement('span'), title=document.createElement('b'), detail=document.createElement('small'), modelInfo=document.createElement('small'), hint=document.createElement('span');
     node.type='button'; node.className='node'; node.classList.toggle('link-source',linking && linkSource===agent.id); node.dataset.roleId=agent.id;
     node.setAttribute('aria-pressed', String(agent.id===selectedAgentId));
     badge.className='node-badge'; badge.textContent=String(index+1).padStart(2,'0');
     title.textContent=agent.name.trim() || 'Unnamed role';
     detail.textContent=agent.dependsOn.length ? 'Receives: '+agent.dependsOn.map(id=>agents.find(item=>item.id===id)?.name.trim() || 'Unnamed role').join(', ') : 'Starts from the task';
+    modelInfo.className='node-model'; modelInfo.textContent=agent.mode==='auto'?'Model: automatic tier':(agent.model && connections.has(agent.connectionId)?`${connections.get(agent.connectionId).name} · ${agent.model}`:'Model: not configured');
     hint.className='node-hint'; hint.textContent=agent.id===selectedAgentId?'Editing':'Select to edit';
     node.onclick=()=>{
       if(linking){
@@ -104,7 +105,7 @@ function renderMap() {
       }else{selectedAgentId=agent.id;renderAgents();}
       map.querySelector(`[data-role-id="${agent.id}"]`)?.focus();
     };
-    node.append(badge,title,detail,hint);
+    node.append(badge,title,detail,modelInfo,hint);
     const wrapper=document.createElement('div'), handle=document.createElement('button');wrapper.className='node-wrap';handle.type='button';handle.className='output-handle';handle.textContent='+';handle.setAttribute('aria-label',`Connect output from ${agent.name.trim() || 'Unnamed role'}`);handle.title='Drag to a receiving role or click to connect';
     handle.onclick=()=>{if(dragging?.moved)return;linking=true;linkSource=agent.id;message('link-status',`From ${agent.name.trim() || 'Unnamed role'}: select the receiving role.`);renderMap();};
     handle.onpointerdown=event=>{if(event.button!==0)return;dragging={source:agent.id,startX:event.clientX,startY:event.clientY,moved:false};handle.setPointerCapture(event.pointerId);};
@@ -133,12 +134,13 @@ function renderAgents(){
   if(index<0)return;
   const agent=agents[index];
   const card=document.createElement('div'); card.className='agent';
-  card.innerHTML='<div class="agent-head"><div><span>ROLE DETAILS</span><strong></strong></div><button type="button" class="secondary remove">Remove role</button></div><p class="editor-intro">Define what this role does, which model it uses, and what it receives.</p><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" aria-label="Model ID" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend><p class="dependency-help">Select the roles whose output this role should receive. With none selected, it starts from the task.</p><div class="dependency-options"></div><p class="dependency-status" role="status"></p></fieldset>';
+  card.innerHTML='<div class="agent-head"><div><span>ROLE DETAILS</span><strong></strong></div><button type="button" class="secondary remove">Remove role</button></div><p class="editor-intro">Define what this role does, which model it uses, and what it receives.</p><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000" placeholder="Describe what this agent is responsible for…"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000" placeholder="Describe the methods and skills this agent should use…"></textarea></label><div class="skill-tools"><label>Suggested skill<select class="skill-preset"><option value="">Choose a suggestion</option><option value="Identify assumptions and ask for missing context.">Identify assumptions</option><option value="Summarize findings clearly and cite uncertainty.">Summarize clearly</option><option value="Check the work for gaps and inconsistencies.">Review for gaps</option><option value="Break complex work into practical steps.">Break down work</option></select></label><button type="button" class="secondary add-skill">Add to skills</button></div><p class="dependency-help">Suggestions add editable instructions; they do not install tools.</p><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" aria-label="Model ID" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend><p class="dependency-help">Select the roles whose output this role should receive. With none selected, it starts from the task.</p><div class="dependency-options"></div><p class="dependency-status" role="status"></p></fieldset>';
   card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;
   for(const field of ['name','instructions','skills']){
     const input=card.querySelector('.'+field); input.value=agent[field];
     input.oninput=()=>{agent[field]=input.value;if(field==='name'){card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;renderMap();}};
   }
+  card.querySelector('.add-skill').onclick=()=>{const preset=card.querySelector('.skill-preset').value;if(!preset)return;const input=card.querySelector('.skills');const next=[input.value.trim(),preset].filter(Boolean).join('\n');if(next.length>14000)return;input.value=next;agent.skills=next;card.querySelector('.skill-preset').value='';};
   const mode=card.querySelector('.mode');mode.value=agent.mode;mode.onchange=()=>{agent.mode=mode.value;renderAgents();};
   const connection=card.querySelector('.connection');connection.append(option('','Choose connection'));
   for(const [id,entry] of connections)connection.append(option(id,entry.name)); connection.value=agent.connectionId;connection.disabled=agent.mode==='auto';
@@ -149,8 +151,8 @@ function renderAgents(){
   const picker=document.createElement('select');picker.className='model-picker';picker.setAttribute('aria-label','Choose a discovered model');picker.append(option('','Choose a discovered model (optional)'));
   for(const modelId of connections.get(agent.connectionId)?.models || [])picker.append(option(modelId,modelId));
   picker.value=agent.model;picker.disabled=agent.mode==='auto' || !connections.get(agent.connectionId)?.models.length;
-  picker.onchange=()=>{if(picker.value){agent.model=picker.value;model.value=picker.value;}};model.parentNode.insertBefore(picker,model);
-  model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;picker.value=model.value;};
+  picker.onchange=()=>{if(picker.value){agent.model=picker.value;model.value=picker.value;renderMap();}};model.parentNode.insertBefore(picker,model);
+  model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;picker.value=model.value;renderMap();};
   const deps=card.querySelector('.dependency-options'), status=card.querySelector('.dependency-status');
   for(const other of agents.filter(item=>item.id!==agent.id)){
     const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=agent.dependsOn.includes(other.id);
