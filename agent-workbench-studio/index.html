@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://agent-workbench-session-bridge-7f3c.premsinghsodha7.workers.dev; base-uri 'none'; form-action 'none'">
   <title>Agent Workbench Studio</title>
-  <link rel="stylesheet" href="./style.css?v=4">
-  <script type="module" src="./app.mjs?v=4"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body>
 <header class="topbar">
@@ -42,7 +42,7 @@
     </section>
     <section id="team" class="panel">
       <div class="section-title"><div><div class="eyebrow">02 / WORKFLOW</div><h2>Build your team</h2><p class="section-intro">Define each role and connect the work you want it to receive.</p></div><span class="tag">YOUR RULES</span></div>
-      <div class="workflow-toolbar"><div><b>Workflow canvas</b><small>Select a role to edit it. Roles run one at a time in dependency order.</small></div><div class="toolbar-controls"><label class="sr-only" for="template">Start with a role</label><select id="template"><option value="blank">Blank role</option><option value="planner">Planner</option><option value="reviewer">Reviewer</option><option value="writer">Writer</option></select><button class="secondary" id="add-agent">+ Add role</button></div></div>
+      <div class="workflow-toolbar"><div><b>Workflow canvas</b><small>Drag a role’s output handle to another role, or use Connect roles. Roles run one at a time in dependency order.</small></div><div class="toolbar-controls"><label class="sr-only" for="template">Start with a role</label><select id="template"><option value="blank">Blank role</option><option value="planner">Planner</option><option value="reviewer">Reviewer</option><option value="writer">Writer</option></select><button class="secondary" id="add-agent">+ Add role</button></div></div>
       <div class="canvas"><div class="canvas-start"><span aria-hidden="true">↗</span><div><b>Your task</b><small>The starting point for your team</small></div></div><div class="canvas-label">YOUR ROLES <span>· select to edit</span></div><div id="workflow-map" class="map" aria-label="Workflow roles"></div><div class="link-toolbar"><button type="button" class="secondary" id="link-roles">Connect roles</button><span id="link-status" role="status">Select a role to edit, or connect two roles.</span></div><div id="workflow-links" class="workflow-links" aria-label="Workflow handoffs"></div></div><div id="agents"></div><p class="hint">Templates are editable instructions. This preview has no executable plugin marketplace, browsing, or system tools.</p>
     </section>
     <section id="work" class="panel">

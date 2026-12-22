@@ -59,8 +59,28 @@ $('connect').onclick=async()=>{
   } catch(error){if(epoch===sessionEpoch) message('connect-status',error.message || 'Connection failed.');}
   finally{pendingConnections.delete(controller);$('connect').disabled=false;}
 };
+const svgNS='http://www.w3.org/2000/svg';
+let dragging=null;
+function drawLines(pointer=null) {
+  const map=$('workflow-map'), svg=map.querySelector('svg'); if(!svg)return;
+  svg.replaceChildren(); const defs=document.createElementNS(svgNS,'defs'), marker=document.createElementNS(svgNS,'marker'), arrow=document.createElementNS(svgNS,'path');marker.setAttribute('id','edge-arrow');marker.setAttribute('viewBox','0 0 10 10');marker.setAttribute('refX','9');marker.setAttribute('refY','5');marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');marker.setAttribute('orient','auto');arrow.setAttribute('d','M 0 0 L 10 5 L 0 10 z');arrow.setAttribute('fill','#8c80e9');marker.append(arrow);defs.append(marker);svg.append(defs); const bounds=map.getBoundingClientRect();
+  svg.setAttribute('viewBox',`0 0 ${bounds.width} ${bounds.height}`);
+  const pos=(id,side)=>{const el=map.querySelector(`[data-role-id="${id}"]`);if(!el)return null;const r=el.getBoundingClientRect();return {x:(side==='out'?r.right:r.left)-bounds.left,y:r.top+r.height/2-bounds.top};};
+  function line(a,b,preview=false){if(!a||!b)return;const path=document.createElementNS(svgNS,'path');const bend=Math.max(45,Math.abs(b.x-a.x)*.45);path.setAttribute('d',`M ${a.x} ${a.y} C ${a.x+bend} ${a.y}, ${b.x-bend} ${b.y}, ${b.x} ${b.y}`);path.setAttribute('class',preview?'edge preview':'edge');if(!preview)path.setAttribute('marker-end','url(#edge-arrow)');svg.append(path);}
+  for(const target of agents)for(const source of target.dependsOn)line(pos(source,'out'),pos(target.id,'in'));
+  if(dragging && pointer)line(pos(dragging.source,'out'),{x:pointer.x-bounds.left,y:pointer.y-bounds.top},true);
+}
+function finishConnection(sourceId,targetId){
+  const source=agents.find(a=>a.id===sourceId), target=agents.find(a=>a.id===targetId);
+  if(!source||!target||sourceId===targetId){message('link-status','Choose a different receiving role.');return false;}
+  if(target.dependsOn.includes(sourceId)){message('link-status','These roles are already connected.');return false;}
+  if(createsDependencyCycle(agents,targetId,sourceId)){message('link-status','That connection would create a cycle.');return false;}
+  target.dependsOn.push(sourceId);selectedAgentId=targetId;message('link-status',`Connected ${source.name.trim() || 'Unnamed role'} → ${target.name.trim() || 'Unnamed role'}.`);return true;
+}
+window.addEventListener('resize',()=>drawLines());
+new ResizeObserver(()=>drawLines()).observe($('workflow-map'));
 function renderMap() {
-  const map=$('workflow-map'); map.replaceChildren();
+  const map=$('workflow-map'); map.replaceChildren(); const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('aria-hidden','true');svg.classList.add('edge-layer');map.append(svg);
   if (!agents.length) {
     const empty=document.createElement('div'); empty.className='map-empty';
     const title=document.createElement('b'); title.textContent='Your team starts here';
@@ -80,12 +100,20 @@ function renderMap() {
         else if(linkSource===agent.id){message('link-status','Choose a different receiving role.');}
         else if(agent.dependsOn.includes(linkSource)){message('link-status','These roles are already connected. Choose another receiving role.');}
         else if(createsDependencyCycle(agents,agent.id,linkSource)){message('link-status','That connection would create a cycle. Choose another receiving role.');}
-        else{const source=agents.find(item=>item.id===linkSource);agent.dependsOn.push(linkSource);linking=false;linkSource=null;selectedAgentId=agent.id;message('link-status',`Connected ${source.name.trim() || 'Unnamed role'} → ${agent.name.trim() || 'Unnamed role'}.`);renderAgents();}
+        else{finishConnection(linkSource,agent.id);linking=false;linkSource=null;renderAgents();}
       }else{selectedAgentId=agent.id;renderAgents();}
       map.querySelector(`[data-role-id="${agent.id}"]`)?.focus();
     };
-    node.append(badge,title,detail,hint); map.append(node);
+    node.append(badge,title,detail,hint);
+    const wrapper=document.createElement('div'), handle=document.createElement('button');wrapper.className='node-wrap';handle.type='button';handle.className='output-handle';handle.textContent='+';handle.setAttribute('aria-label',`Connect output from ${agent.name.trim() || 'Unnamed role'}`);handle.title='Drag to a receiving role or click to connect';
+    handle.onclick=()=>{if(dragging?.moved)return;linking=true;linkSource=agent.id;message('link-status',`From ${agent.name.trim() || 'Unnamed role'}: select the receiving role.`);renderMap();};
+    handle.onpointerdown=event=>{if(event.button!==0)return;dragging={source:agent.id,startX:event.clientX,startY:event.clientY,moved:false};handle.setPointerCapture(event.pointerId);};
+    handle.onpointermove=event=>{if(!dragging)return;if(Math.hypot(event.clientX-dragging.startX,event.clientY-dragging.startY)>5)dragging.moved=true;if(dragging.moved)drawLines({x:event.clientX,y:event.clientY});};
+    handle.onpointerup=event=>{if(!dragging)return;const state=dragging;if(!state.moved){dragging=null;return;}const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.node');dragging=null;if(target)finishConnection(state.source,target.dataset.roleId);else message('link-status','Drop on a receiving role to connect.');renderAgents();};
+    handle.onpointercancel=()=>{dragging=null;drawLines();message('link-status','Connection cancelled.');};
+    wrapper.append(node,handle);map.append(wrapper);
   }
+  requestAnimationFrame(()=>drawLines());
   $('link-roles').textContent=linking?'Cancel connection':'Connect roles';
   const links=$('workflow-links');links.replaceChildren();
   for(const target of agents) for(const sourceId of target.dependsOn){
