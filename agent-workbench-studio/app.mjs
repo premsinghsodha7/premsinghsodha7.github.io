@@ -5,7 +5,7 @@ import {assessComplexity} from './src/routing.mjs';
 const $ = id => document.getElementById(id);
 // Session-only state. No browser storage, cookies, or durable backend state.
 const connections = new Map();
-let agents = [], selectedAgentId = null, active = null, sessionEpoch = 0;
+let agents = [], selectedAgentId = null, linkSource = null, linking = false, active = null, sessionEpoch = 0;
 const pendingConnections = new Set();
 const templates = {
   blank:{name:'', instructions:'', skills:''},
@@ -68,16 +68,36 @@ function renderMap() {
   }
   for (const [index,agent] of agents.entries()) {
     const node=document.createElement('button'), badge=document.createElement('span'), title=document.createElement('b'), detail=document.createElement('small'), hint=document.createElement('span');
-    node.type='button'; node.className='node'; node.dataset.roleId=agent.id;
+    node.type='button'; node.className='node'; node.classList.toggle('link-source',linking && linkSource===agent.id); node.dataset.roleId=agent.id;
     node.setAttribute('aria-pressed', String(agent.id===selectedAgentId));
     badge.className='node-badge'; badge.textContent=String(index+1).padStart(2,'0');
     title.textContent=agent.name.trim() || 'Unnamed role';
     detail.textContent=agent.dependsOn.length ? 'Receives: '+agent.dependsOn.map(id=>agents.find(item=>item.id===id)?.name.trim() || 'Unnamed role').join(', ') : 'Starts from the task';
     hint.className='node-hint'; hint.textContent=agent.id===selectedAgentId?'Editing':'Select to edit';
-    node.onclick=()=>{selectedAgentId=agent.id;renderAgents();map.querySelector(`[data-role-id="${agent.id}"]`)?.focus();};
+    node.onclick=()=>{
+      if(linking){
+        if(!linkSource){linkSource=agent.id;message('link-status',`From ${agent.name.trim() || 'Unnamed role'}: select the receiving role.`);renderMap();}
+        else if(linkSource===agent.id){message('link-status','Choose a different receiving role.');}
+        else if(agent.dependsOn.includes(linkSource)){message('link-status','These roles are already connected. Choose another receiving role.');}
+        else if(createsDependencyCycle(agents,agent.id,linkSource)){message('link-status','That connection would create a cycle. Choose another receiving role.');}
+        else{const source=agents.find(item=>item.id===linkSource);agent.dependsOn.push(linkSource);linking=false;linkSource=null;selectedAgentId=agent.id;message('link-status',`Connected ${source.name.trim() || 'Unnamed role'} → ${agent.name.trim() || 'Unnamed role'}.`);renderAgents();}
+      }else{selectedAgentId=agent.id;renderAgents();}
+      map.querySelector(`[data-role-id="${agent.id}"]`)?.focus();
+    };
     node.append(badge,title,detail,hint); map.append(node);
   }
+  $('link-roles').textContent=linking?'Cancel connection':'Connect roles';
+  const links=$('workflow-links');links.replaceChildren();
+  for(const target of agents) for(const sourceId of target.dependsOn){
+    const source=agents.find(item=>item.id===sourceId);if(!source)continue;
+    const row=document.createElement('div'), text=document.createElement('span'), remove=document.createElement('button');
+    text.textContent=`${source.name.trim() || 'Unnamed role'} → ${target.name.trim() || 'Unnamed role'}`;
+    remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.setAttribute('aria-label',`Remove connection ${text.textContent}`);
+    remove.onclick=()=>{target.dependsOn=target.dependsOn.filter(id=>id!==sourceId);message('link-status','Connection removed.');renderAgents();};
+    row.append(text,remove);links.append(row);
+  }
 }
+$('link-roles').onclick=()=>{linking=!linking;linkSource=null;message('link-status',linking?'Select the role that sends its output.':'Connection cancelled.');renderMap();};
 function renderAgents(){
   if (!agents.some(agent=>agent.id===selectedAgentId)) selectedAgentId=agents[0]?.id || null;
   renderMap(); const list=$('agents'); list.replaceChildren();
@@ -85,7 +105,7 @@ function renderAgents(){
   if(index<0)return;
   const agent=agents[index];
   const card=document.createElement('div'); card.className='agent';
-  card.innerHTML='<div class="agent-head"><div><span>ROLE DETAILS</span><strong></strong></div><button type="button" class="secondary remove">Remove role</button></div><p class="editor-intro">Define what this role does, which model it uses, and what it receives.</p><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend><p class="dependency-help">Select the roles whose output this role should receive. With none selected, it starts from the task.</p><div class="dependency-options"></div><p class="dependency-status" role="status"></p></fieldset>';
+  card.innerHTML='<div class="agent-head"><div><span>ROLE DETAILS</span><strong></strong></div><button type="button" class="secondary remove">Remove role</button></div><p class="editor-intro">Define what this role does, which model it uses, and what it receives.</p><div class="connect-grid"><label>Role name<input class="name" maxlength="200"></label><label>Routing<select class="mode"><option value="manual">Choose provider and model</option><option value="auto">Use automatic tier</option></select></label></div><label>Responsibility<textarea class="instructions" maxlength="14000"></textarea></label><label>Skills and methods<textarea class="skills" maxlength="14000"></textarea></label><div class="connect-grid"><label>Provider connection<select class="connection"></select></label><label>Model ID <span class="muted">· choose or enter</span><input class="model" aria-label="Model ID" maxlength="200"><datalist class="model-list"></datalist></label></div><fieldset class="dependencies"><legend>Receives output from</legend><p class="dependency-help">Select the roles whose output this role should receive. With none selected, it starts from the task.</p><div class="dependency-options"></div><p class="dependency-status" role="status"></p></fieldset>';
   card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;
   for(const field of ['name','instructions','skills']){
     const input=card.querySelector('.'+field); input.value=agent[field];
@@ -98,7 +118,11 @@ function renderAgents(){
   const model=card.querySelector('.model'), modelList=card.querySelector('.model-list');
   modelList.id='models-'+agent.id; model.setAttribute('list',modelList.id);
   for(const modelId of connections.get(agent.connectionId)?.models || [])modelList.append(option(modelId,modelId));
-  model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;};
+  const picker=document.createElement('select');picker.className='model-picker';picker.setAttribute('aria-label','Choose a discovered model');picker.append(option('','Choose a discovered model (optional)'));
+  for(const modelId of connections.get(agent.connectionId)?.models || [])picker.append(option(modelId,modelId));
+  picker.value=agent.model;picker.disabled=agent.mode==='auto' || !connections.get(agent.connectionId)?.models.length;
+  picker.onchange=()=>{if(picker.value){agent.model=picker.value;model.value=picker.value;}};model.parentNode.insertBefore(picker,model);
+  model.value=agent.model;model.disabled=agent.mode==='auto';model.oninput=()=>{agent.model=model.value;picker.value=model.value;};
   const deps=card.querySelector('.dependency-options'), status=card.querySelector('.dependency-status');
   for(const other of agents.filter(item=>item.id!==agent.id)){
     const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=agent.dependsOn.includes(other.id);
@@ -109,7 +133,7 @@ function renderAgents(){
     label.append(check,document.createTextNode(other.name.trim() || 'Unnamed role'));deps.append(label);
   }
   if(agents.length===1){const empty=document.createElement('p');empty.className='dependency-empty';empty.textContent='Add another role to create a handoff.';deps.append(empty);}
-  card.querySelector('.remove').onclick=()=>{agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);selectedAgentId=agents[Math.min(index,agents.length-1)]?.id || null;renderAgents();};
+  card.querySelector('.remove').onclick=()=>{linking=false;linkSource=null;agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);selectedAgentId=agents[Math.min(index,agents.length-1)]?.id || null;renderAgents();};
   list.append(card);
 }
 $('add-agent').onclick=()=>{
@@ -166,7 +190,7 @@ window.addEventListener('pagehide', () => {
   for (const controller of pendingConnections) controller.abort();
   pendingConnections.clear();
   if (active) { active.stopped = true; active.controller.abort(); }
-  connections.clear(); agents = []; selectedAgentId = null;
+  connections.clear(); agents = []; selectedAgentId = null; linking=false; linkSource=null;
   for (const field of document.querySelectorAll('input, textarea')) field.value = '';
   $('results').replaceChildren(); renderConnections(); renderAgents();
 });
