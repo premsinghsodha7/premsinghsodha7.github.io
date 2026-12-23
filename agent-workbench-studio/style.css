@@ -7,3 +7,4 @@
 .map{gap:30px 48px}@media(max-width:800px){.map{gap:32px 35px}}
 .node .node-model{color:#5d6680;background:#f4f3fb;padding:3px 7px;border-radius:6px;overflow-wrap:anywhere}.agent textarea::placeholder{font-weight:400}@media(max-width:800px){.output-handle{width:36px;height:36px;right:-18px;font-size:20px}.map{gap:38px 42px}}
 .skill-tools{display:flex;gap:10px;align-items:end}.skill-tools label{flex:1;margin:0}.skill-tools button{white-space:nowrap}@media(max-width:380px){.skill-tools{flex-wrap:wrap}.skill-tools label{flex-basis:100%}}
+.agent-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.agent .connect-from{margin:2px 0 10px;min-height:40px}.agent-head{gap:10px;align-items:flex-start}@media(max-width:800px){.agent-actions button{min-height:40px}.agent .connect-from{width:100%}}
