@@ -34,6 +34,12 @@ export function agentSetupIssues(agent, connectedIds) {
   return issues;
 }
 
+/** Select recipients without changing existing or automatic routing unless requested. */
+export function selectModelTargets(agents, connectedIds, scope) {
+  if (!['missing','all'].includes(scope)) throw new Error('Invalid assignment scope');
+  return agents.filter(agent => scope === 'all' || (agent.mode === 'manual' && (!connectedIds.includes(agent.connectionId) || !text(agent.model))));
+}
+
 /** True when adding source as an input would create a directed cycle. */
 export function createsDependencyCycle(nodes, targetId, sourceId) {
   const byId = new Map(nodes.map(node => [node.id, node]));
