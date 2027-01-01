@@ -115,6 +115,7 @@ function renderMap() {
     wrapper.append(node,handle);map.append(wrapper);
   }
   requestAnimationFrame(()=>drawLines());
+  $('create-starter').disabled=agents.length>0; $('starter-status').textContent=agents.length?'Team starters are available when the workflow is empty.':'Starters add two roles and one handoff.';
   $('link-new').disabled=!selectedAgentId; $('link-new-label').textContent=selectedAgentId ? `New role receives output from ${agents.find(item=>item.id===selectedAgentId)?.name.trim() || 'selected role'}` : 'New roles start from the task';
   $('link-roles').textContent=linking?'Cancel connection':'Connect roles';
   const links=$('workflow-links');links.replaceChildren();
@@ -183,6 +184,14 @@ function renderAgents(){
   card.querySelector('.remove').onclick=()=>{linking=false;linkSource=null;agents=agents.filter(item=>item.id!==agent.id);for(const other of agents)other.dependsOn=other.dependsOn.filter(id=>id!==agent.id);selectedAgentId=agents[Math.min(index,agents.length-1)]?.id || null;renderAgents();};
   updateSetup();list.append(card);
 }
+$('create-starter').onclick=()=>{
+  if(agents.length)return;
+  const firstType=$('team-starter').value==='write-review'?'writer':'planner';
+  const first={...templates[firstType],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:[]};
+  const second={...templates.reviewer,id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:[first.id]};
+  agents=[first,second];selectedAgentId=first.id;renderAgents();
+  message('link-status','Team created. Choose a provider and model for each role.');
+};
 $('add-agent').onclick=()=>{
   if(agents.length>=20){message('run-status','A workflow can have at most 20 roles.');return;}
   const agent={...templates[$('template').value],id:crypto.randomUUID(),mode:'manual',connectionId:'',model:'',dependsOn:$('link-new').checked && selectedAgentId?[selectedAgentId]:[]};
