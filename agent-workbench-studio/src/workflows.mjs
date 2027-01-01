@@ -24,6 +24,16 @@ export function planWorkflow(workflow, availableConnections) {
   return plan;
 }
 
+/** Basic editable fields only; provider/model availability is checked at run time. */
+export function agentSetupIssues(agent, connectedIds) {
+  const issues=[];
+  if (!text(agent.name)) issues.push('name');
+  if (!text(agent.instructions)) issues.push('responsibility');
+  if (!text(agent.skills)) issues.push('skills');
+  if (agent.mode !== 'auto' && (!connectedIds.includes(agent.connectionId) || !text(agent.model))) issues.push('provider and model');
+  return issues;
+}
+
 /** True when adding source as an input would create a directed cycle. */
 export function createsDependencyCycle(nodes, targetId, sourceId) {
   const byId = new Map(nodes.map(node => [node.id, node]));
