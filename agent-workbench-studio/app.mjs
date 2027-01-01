@@ -1,5 +1,5 @@
 import {bridgeUrl} from './config.mjs';
-import {planWorkflow, createsDependencyCycle} from './src/workflows.mjs?v=3';
+import {planWorkflow, createsDependencyCycle, agentSetupIssues} from './src/workflows.mjs?v=10';
 import {assessComplexity} from './src/routing.mjs';
 
 const $ = id => document.getElementById(id);
@@ -129,6 +129,7 @@ function renderMap() {
 }
 $('link-roles').onclick=()=>{linking=!linking;linkSource=null;message('link-status',linking?'Select the role that sends its output.':'Connection cancelled.');renderMap();};
 function renderAgents(){
+  $('setup-review').replaceChildren();
   if (!agents.some(agent=>agent.id===selectedAgentId)) selectedAgentId=agents[0]?.id || null;
   renderMap(); const list=$('agents'); list.replaceChildren();
   const index=agents.findIndex(agent=>agent.id===selectedAgentId);
@@ -140,11 +141,11 @@ function renderAgents(){
   for(const item of agents)switcher.append(option(item.id,item.name.trim() || 'Unnamed role'));
   switcher.value=agent.id; switcher.onchange=()=>{selectedAgentId=switcher.value;linking=false;linkSource=null;renderAgents();cardFocus();};
   function cardFocus(){document.querySelector('.agent-select')?.focus();}
-  function updateSetup(){const missing=[];if(!agent.name.trim())missing.push('name');if(!agent.instructions.trim())missing.push('responsibility');if(!agent.skills.trim())missing.push('skills');if(agent.mode==='manual' && (!agent.connectionId || !agent.model))missing.push('provider and model');card.querySelector('.setup-status').textContent=missing.length?`To configure: ${missing.join(', ')}.`:(agent.mode==='auto'?'Details complete. The selected task tier is checked when you run.':'Details complete. Model access is checked when you run.');}
+  function updateSetup(){$('setup-review').replaceChildren();const missing=agentSetupIssues(agent,[...connections.keys()]);card.querySelector('.setup-status').textContent=missing.length?`To configure: ${missing.join(', ')}.`:(agent.mode==='auto'?'Details complete. The selected task tier is checked when you run.':'Details complete. Model access is checked when you run.');}
   card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;
   for(const field of ['name','instructions','skills']){
     const input=card.querySelector('.'+field); input.value=agent[field];
-    input.oninput=()=>{agent[field]=input.value;if(field==='name'){card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;switcher.selectedOptions[0].textContent=agent.name.trim() || 'Unnamed role';renderMap();}updateSetup();};
+    input.oninput=()=>{$('setup-review').replaceChildren();agent[field]=input.value;if(field==='name'){card.querySelector('strong').textContent=agent.name.trim() || `Role ${index+1}`;switcher.selectedOptions[0].textContent=agent.name.trim() || 'Unnamed role';renderMap();}updateSetup();};
   }
   card.querySelector('.add-skill').onclick=()=>{const preset=card.querySelector('.skill-preset').value;if(!preset)return;const input=card.querySelector('.skills');const next=[input.value.trim(),preset].filter(Boolean).join('\n');if(next.length>14000)return;input.value=next;agent.skills=next;card.querySelector('.skill-preset').value='';updateSetup();};
   const mode=card.querySelector('.mode');mode.value=agent.mode;mode.onchange=()=>{agent.mode=mode.value;renderAgents();};
@@ -188,7 +189,21 @@ $('add-agent').onclick=()=>{
   agents.push(agent);selectedAgentId=agent.id;renderAgents();
 };
 renderMap();
-$('task').oninput=()=>{try{const result=assessComplexity($('task').value);message('routing-status',`Suggested tier: ${result.tier}. ${result.basis}.`);}catch{message('routing-status','Add a task to see the suggested tier.');}};
+$('check-agents').onclick=()=>{
+  const review=$('setup-review');review.replaceChildren();
+  if(!agents.length){const p=document.createElement('p');p.textContent='Add an agent to begin.';review.append(p);return;}
+  let missingCount=0;
+  for(const [index,agent] of agents.entries()){
+    const issues=agentSetupIssues(agent,[...connections.keys()]);if(!issues.length)continue;missingCount++;
+    const row=document.createElement('div'),label=document.createElement('span'),edit=document.createElement('button');row.className='review-row';
+    label.textContent=`${agent.name.trim() || `Role ${index+1}`}: ${issues.join(', ')}`;edit.type='button';edit.className='secondary';edit.textContent='Edit agent';
+    edit.setAttribute('aria-label',`Edit ${agent.name.trim() || `Role ${index+1}`}`);
+    edit.onclick=()=>{selectedAgentId=agent.id;linking=false;linkSource=null;renderAgents();$('agents').scrollIntoView({block:'start',behavior:'smooth'});document.querySelector('.agent-select')?.focus({preventScroll:true});};
+    row.append(label,edit);review.append(row);
+  }
+  const note=document.createElement('p');note.className='hint';note.textContent=missingCount?'Complete these details before running.':'Agent details are filled in. The task, routing and provider access are checked when you run.';review.append(note);
+};
+$('task').oninput=()=>{$('setup-review').replaceChildren();try{const result=assessComplexity($('task').value);message('routing-status',`Suggested tier: ${result.tier}. ${result.basis}.`);}catch{message('routing-status','Add a task to see the suggested tier.');}};
 $('stop').onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Stopping; an in-flight provider request may still complete or be billed.');}};
 $('run').onclick=async()=>{
   if(active)return;

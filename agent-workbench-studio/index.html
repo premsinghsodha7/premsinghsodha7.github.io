@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://agent-workbench-session-bridge-7f3c.premsinghsodha7.workers.dev; base-uri 'none'; form-action 'none'">
   <title>Agent Workbench Studio</title>
-  <link rel="stylesheet" href="./style.css?v=9">
-  <script type="module" src="./app.mjs?v=9"></script>
+  <link rel="stylesheet" href="./style.css?v=10">
+  <script type="module" src="./app.mjs?v=10"></script>
 </head>
 <body>
 <header class="topbar">
@@ -49,7 +49,7 @@
       <div class="section-title"><div><div class="eyebrow">03 / TASK & RUN</div><h2>Give your team a task</h2><p class="section-intro">Describe the outcome. You’ll review the selected providers before anything runs.</p></div><span class="tag">YOU’RE IN CONTROL</span></div>
       <label>What would you like to accomplish?<textarea id="task" maxlength="30000" placeholder="Describe the outcome, context and constraints…"></textarea></label>
       <details class="routing"><summary>Automatic model routing <span>Optional</span></summary><p class="hint">Choose a standard and a complex model. A visible keyword-and-length rule suggests a tier; it does not measure true difficulty or model quality. Roles can also use a model you choose directly.</p><div class="connect-grid"><label>Standard tier<select id="standard-tier"><option value="">Not configured</option></select></label><label>Complex tier<select id="complex-tier"><option value="">Not configured</option></select></label></div><p id="routing-status" class="hint">Add a task to see the suggested tier.</p></details>
-      <div class="actions"><button id="run">Review & run <span aria-hidden="true">→</span></button><button class="secondary" id="stop" disabled>Stop run</button><span id="run-status" role="status" class="status">Ready to build your team.</span></div><div id="results" aria-live="polite"></div>
+      <div class="actions"><button class="secondary" id="check-agents">Check agent setup</button><button id="run">Review & run <span aria-hidden="true">→</span></button><button class="secondary" id="stop" disabled>Stop run</button><span id="run-status" role="status" class="status">Ready to build your team.</span></div><div id="setup-review" aria-live="polite"></div><div id="results" aria-live="polite"></div>
     </section>
     <section id="learning" class="panel"><div class="section-title"><div><div class="eyebrow">04 / CONTEXT</div><h2>Session notes</h2><p class="section-intro">Share preferences and lessons with your team for this session.</p></div><span class="tag">EDITABLE CONTEXT</span></div><label>Notes for your team<textarea id="notes" maxlength="12000" placeholder="What should the team remember during this session?"></textarea></label><p class="hint">Notes are sent to selected providers during a run and are lost when you leave. They provide context; they don’t train models or automatically change agents.</p></section>
     <footer><span>✳</span> Agent Workbench Studio <span>·</span> Hosted bridge preview</footer>
