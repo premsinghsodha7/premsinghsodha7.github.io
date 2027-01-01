@@ -1,5 +1,5 @@
 import {bridgeUrl} from './config.mjs';
-import {planWorkflow, createsDependencyCycle, agentSetupIssues} from './src/workflows.mjs?v=10';
+import {planWorkflow, createsDependencyCycle, agentSetupIssues, selectModelTargets} from './src/workflows.mjs?v=12';
 import {assessComplexity} from './src/routing.mjs';
 
 const $ = id => document.getElementById(id);
@@ -37,12 +37,35 @@ function renderConnections() {
     remove.className='secondary'; remove.textContent='Disconnect'; remove.onclick=()=>{if(active){active.stopped=true;active.controller.abort();message('run-status','Connection removed; in-flight outcome may be unknown.');}connections.delete(id); for(const agent of agents){if(agent.connectionId===id){agent.connectionId='';agent.model='';}} renderConnections();renderAgents();};
     card.append(title,detail,remove); list.append(card);
   }
+  updateBulkProviders();
   for (const id of ['standard-tier','complex-tier']) {
     const select=$(id), previous=select.value; select.replaceChildren(option('', 'Not configured'));
     for (const [connectionId, connection] of connections) for (const model of connection.models) select.append(option(JSON.stringify([connectionId,model]),`${connection.name} · ${model}`));
     select.value=[...select.options].some(item=>item.value===previous)?previous:'';
   }
 }
+function updateBulkProviders(){
+  const select=$('bulk-provider'),previous=select.value;select.replaceChildren(option('','Choose a connection'));
+  for(const [id,connection] of connections)select.append(option(id,connection.name));
+  select.value=connections.has(previous)?previous:'';updateBulkModels();
+}
+function updateBulkModels(){
+  const select=$('bulk-model'),previous=select.value,entry=connections.get($('bulk-provider').value);
+  select.replaceChildren(option('','Choose a model'));
+  for(const model of entry?.models || [])select.append(option(model,model));
+  select.value=[...select.options].some(item=>item.value===previous)?previous:'';
+}
+$('bulk-provider').onchange=()=>{updateBulkModels();$('bulk-model-id').value='';};
+$('bulk-model').onchange=()=>{$('bulk-model-id').value=$('bulk-model').value;};
+$('bulk-apply').onclick=()=>{
+  if(active){message('bulk-status','Wait until the current run finishes.');return;}
+  const id=$('bulk-provider').value,model=$('bulk-model-id').value.trim(),entry=connections.get(id);
+  if(!agents.length){message('bulk-status','Add agents before assigning models.');return;}
+  if(!entry || !model){message('bulk-status','Choose a connected provider and enter or select a model ID.');return;}
+  const targets=selectModelTargets(agents,[...connections.keys()],$('bulk-scope').value);
+  for(const agent of targets){agent.mode='manual';agent.connectionId=id;agent.model=model;}
+  renderAgents();message('bulk-status',targets.length?`Assigned ${entry.name} / ${model} to ${targets.length} agent${targets.length===1?'':'s'}. Model access is checked when you run.`:'No agents need a manual model; automatic routing was kept.');
+};
 $('connect').onclick=async()=>{
   const provider=$('provider').value, region=$('region').value, key=$('provider-key').value, name=$('connection-name').value.trim() || provider;
   $('provider-key').value='';
